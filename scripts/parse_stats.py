@@ -102,12 +102,18 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
             file=sys.stderr,
         )
 
-    sim_seconds = _first_match(stats, ["simSeconds", "sim_seconds"])
     sim_ticks = _first_match(stats, ["simTicks", "sim_ticks"])
+    sim_freq = _first_match(stats, ["simFreq", "sim_freq"])
     sim_insts = _first_match(stats, ["simInsts", "sim_insts"])
+    # simSeconds se imprime con solo 6 decimales (resolución de 1 us), así que
+    # el tiempo se calcula con simTicks / simFreq, que son enteros exactos.
+    if sim_ticks > 0 and sim_freq > 0:
+        sim_seconds = sim_ticks / sim_freq
+    else:
+        sim_seconds = _first_match(stats, ["simSeconds", "sim_seconds"])
 
     # En multicore tomamos el máximo de ciclos entre los núcleos activos.
-    cycles = _max_regex(stats, r"^system\.cpu\d*\.(numCycles|clk_domain\.clock)$")
+    cycles = _max_regex(stats, r"^system\.cpu\d*\.numCycles$")
     if cycles == 0.0:
         cycles = _first_match(stats, ["system.cpu.numCycles"])
 
@@ -155,15 +161,25 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
         r"^system\.cpu\d*\.(commit\.branchMispredicts|branchPred\.condIncorrect)$",
     )
 
-    # Eventos Ruby de coherencia (E5)
-    ruby_inv = _sum_regex(stats, r"ruby.*(Inv|invalidation|L1_Replacement)")
-    ruby_msgs = _sum_regex(stats, r"ruby\.network\.(msg_count|flits_received)")
-    ruby_miss_lat = _max_regex(stats, r"ruby.*(miss_latency|average_latency)")
+    # Eventos Ruby de coherencia (E5), comprobados en gem5 24.1 con
+    # MESI_Two_Level y MOESI_CMP_directory. Una L1 pierde su copia por una
+    # invalidación de una copia compartida (Inv) o porque otro núcleo pide la
+    # línea para escribir mientras ella la tiene modificada (Fwd_GETX); solo
+    # se suman los totales, no los subtotales por estado.
+    ruby_inv = _sum_regex(
+        stats, r"^system\.ruby\.L1Cache_Controller\.(Inv|Fwd_GETX)::total$"
+    )
+    ruby_fwd_gets = _first_match(
+        stats, ["system.ruby.L1Cache_Controller.Fwd_GETS::total"]
+    )
+    ruby_msgs = _sum_regex(stats, r"^system\.ruby\.network\.msg_count\.[A-Za-z_]+$")
+    ruby_misses = _first_match(stats, ["system.ruby.m_missLatencyHistSeqr::total"])
+    ruby_miss_lat = _first_match(stats, ["system.ruby.m_missLatencyHistSeqr::mean"])
 
     return {
         "run": run_dir.name,
         "roi_blocks": n_blocks,
-        "sim_seconds": round(sim_seconds, 9),
+        "sim_seconds": round(sim_seconds, 12),
         "sim_ticks": int(sim_ticks),
         "sim_insts": int(sim_insts),
         "cycles": int(cycles),
@@ -180,7 +196,9 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
         "reg_full": int(reg_full),
         "branch_mispredicts": int(branch_misp),
         "ruby_invalidations": int(ruby_inv),
+        "ruby_fwd_gets": int(ruby_fwd_gets),
         "ruby_messages": int(ruby_msgs),
+        "ruby_misses": int(ruby_misses),
         "ruby_miss_latency": round(ruby_miss_lat, 4),
     }
 
