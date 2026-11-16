@@ -21,6 +21,7 @@ import json
 import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -38,8 +39,30 @@ MARCA_FIGURA = "<!-- figura -->"
 def nombre_salida(rel: Path) -> str:
     semana = next((p for p in rel.parts if p.lower().startswith("semana_")), None)
     pref = f"S{int(semana.split('_')[1]):02d}_" if semana else ""
-    base = re.sub(r"[^\w\-]+", "_", rel.stem, flags=re.UNICODE).strip("_")
+    # Sin tildes ni símbolos: el nombre sirve de clave para citar, [nombre, p. N].
+    ascii_ = unicodedata.normalize("NFKD", rel.stem).encode("ascii", "ignore").decode()
+    base = re.sub(r"[^A-Za-z0-9\-]+", "_", ascii_).strip("_")
     return f"{pref}{base}.md"
+
+
+_TILDES = {
+    "a": "á", "e": "é", "i": "í", "ı": "í", "o": "ó", "u": "ú",
+    "A": "Á", "E": "É", "I": "Í", "O": "Ó", "U": "Ú",
+}  # fmt: skip
+
+
+def reparar_tildes(texto: str) -> str:
+    """Une los acentos sueltos de los PDF hechos con LaTeX sin T1.
+
+    Esos PDF guardan "capítulo" como "cap´ıtulo" y "diseño" como "dise˜no".
+    """
+    texto = re.sub(r"´\s?([aeiouıAEIOU])", lambda m: _TILDES[m.group(1)], texto)
+    texto = re.sub(r"˜\s?n", "ñ", texto)
+    texto = re.sub(r"˜\s?N", "Ñ", texto)
+    texto = re.sub(r"¨\s?u", "ü", texto)
+    # Acentos que quedaron flotando lejos de su letra: se descartan.
+    texto = re.sub(r"[ \t]?[´˜¨](?=\s|$)", "", texto, flags=re.MULTILINE)
+    return texto.replace("ı", "i")
 
 
 def construir_convertidor(ocr: bool, hilos: int):
@@ -151,6 +174,7 @@ def main() -> int:
                 )
                 raise RuntimeError(f"estado {estado}: {detalle}")
             md, n_pag, vacias = a_markdown(res.document, p.suffix.lower() == ".pdf")
+            md = reparar_tildes(md)
         except Exception as e:  # noqa: BLE001
             errores += 1
             print(f"[{i}/{len(cola)}] ERROR {rel}: {e}", flush=True)
