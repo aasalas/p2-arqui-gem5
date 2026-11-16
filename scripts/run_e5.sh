@@ -6,8 +6,8 @@
 # Parte B (12 corridas): gemm_omp × N ∈ {64, 128} × cores ∈ {2, 4, 8}
 #   × protocolo ∈ {MESI_Two_Level, MOESI_CMP_directory} en O3CPU (W = 2).
 #
-# Si existen binarios separados por protocolo (GEM5_MESI / GEM5_MOESI), los
-# utiliza; de lo contrario usa GEM5_BIN con --ruby.
+# El gem5 de la imagen (build ALL) trae ambos protocolos compilados; el
+# protocolo se elige al ejecutar con el envoltorio configs/se_ruby.py.
 #
 # Uso: bash scripts/run_e5.sh
 set -euo pipefail
@@ -18,19 +18,13 @@ CPU_TIMING="$(cpu_model_name TimingSimpleCPU)"
 CPU_O3="$(cpu_model_name O3CPU)"
 FS_ITERS="${FS_ITERS:-50000}"
 
-# Selecciona el binario o flag correspondiente al protocolo Ruby solicitado.
+# Lanza una corrida Ruby con el protocolo indicado.
 run_ruby_sim() {
     local proto="$1"
     local out_dir="$2"
     shift 2
 
-    local saved_bin="$GEM5_BIN"
-    if [ "$proto" = "MESI_Two_Level" ] && [ -n "${GEM5_MESI:-}" ]; then
-        GEM5_BIN="$GEM5_MESI"
-    elif [ "$proto" = "MOESI_CMP_directory" ] && [ -n "${GEM5_MOESI:-}" ]; then
-        GEM5_BIN="$GEM5_MOESI"
-    fi
-
+    SIM_CONFIG=("$ROOT_DIR/configs/se_ruby.py" --protocol "$proto" --se-py "$SE_PY")
     launch_sim "$out_dir" \
         --ruby \
         "${BASE_CLOCK_FLAGS[@]}" \
@@ -39,8 +33,7 @@ run_ruby_sim() {
         --l2_size=256kB \
         --cacheline_size=64 \
         "$@"
-
-    GEM5_BIN="$saved_bin"
+    SIM_CONFIG=()
 }
 
 for proto in MESI_Two_Level MOESI_CMP_directory; do

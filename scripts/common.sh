@@ -77,8 +77,13 @@ launch_sim() {
         return 0
     fi
 
+    # Guion de configuración: se.py, o lo que fije SIM_CONFIG (p. ej. el
+    # envoltorio de Ruby de run_e5.sh). Se copia ahora porque la corrida va
+    # en segundo plano y el llamador puede cambiar SIM_CONFIG enseguida.
+    local -a config=("${SIM_CONFIG[@]:-$SE_PY}")
+
     mkdir -p "$out_dir"
-    printf '%q ' "$GEM5_BIN" -d "$out_dir" "$SE_PY" "$@" >"$out_dir/cmd.txt"
+    printf '%q ' "$GEM5_BIN" -d "$out_dir" "${config[@]}" "$@" >"$out_dir/cmd.txt"
     echo >>"$out_dir/cmd.txt"
 
     while [ "$(jobs -rp | wc -l)" -ge "$MAX_JOBS" ]; do
@@ -86,7 +91,7 @@ launch_sim() {
     done
 
     echo "[RUN ] $out_dir"
-    "$GEM5_BIN" -d "$out_dir" "$SE_PY" "$@" >"$out_dir/sim.log" 2>&1 &
+    "$GEM5_BIN" -d "$out_dir" "${config[@]}" "$@" >"$out_dir/sim.log" 2>&1 &
 }
 
 # Espera a que terminen todos los trabajos en segundo plano y verifica errores.
