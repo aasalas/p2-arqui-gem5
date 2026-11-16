@@ -20,3 +20,16 @@ aprendizaje individual (AC3) es un entregable aparte, por persona.
     venían sueltos y algunas palabras quedaron sin tilde.
   - No se transcribieron `Manual_x86.pdf`, `gdb.pdf` ni `X86NasmBook.pdf`
     (más de 6000 páginas de referencia de x86, ajenas a este proyecto).
+- Gemini 4 Hydrogen leyó el enunciado y todo el material transcrito y
+  produjo `docs/context/mapa_contexto.md` (qué citar para cada experimento),
+  `docs/references/referencias_curso.md` (entradas BibTeX) y el borrador
+  `docs/plan_borrador_gemini.md`. Se comprobaron 14 de sus citas: 13 bien.
+- Claude auditó el borrador (`docs/auditoria_plan.md`) y escribió
+  `docs/plan.md`, que es el plan vigente.
+- **Entorno decidido:** GitHub Codespaces con la imagen
+  `ghcr.io/gem5/devcontainer:v26-0`, que ya trae gem5 compilado (build `ALL`)
+  y el compilador cruzado AArch64. La laptop principal no puede compilar gem5
+  (7.4 GB de RAM).
+- **Sin verificar todavía:** nada de gem5 se ha ejecutado. La lista V1–V9 de
+  `docs/plan.md` es lo primero que se hace en el Codespace. Lo más incierto
+  es cómo se elige el protocolo Ruby en el binario `ALL` (V7).
