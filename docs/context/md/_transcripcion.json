@@ -1,0 +1,212 @@
+{
+  "Semana_1/EL4314.pdf": {
+    "md": "S01_EL4314.md",
+    "paginas": 8,
+    "sin_texto": [],
+    "segundos": 42.4,
+    "ocr": true
+  },
+  "Semana_1/main.pdf": {
+    "md": "S01_main.md",
+    "paginas": 21,
+    "sin_texto": [],
+    "segundos": 77.9,
+    "ocr": true
+  },
+  "Semana_1/presentacion_intro.pdf": {
+    "md": "S01_presentacion_intro.md",
+    "paginas": 21,
+    "sin_texto": [],
+    "segundos": 89.7,
+    "ocr": true
+  },
+  "Semana_10/Ejercicios.pdf": {
+    "md": "S10_Ejercicios.md",
+    "paginas": 14,
+    "sin_texto": [
+      7,
+      9,
+      14
+    ],
+    "segundos": 27.6,
+    "ocr": true
+  },
+  "Semana_11/Capítulo_11_Sistemas_de_E_S_(I_O).pdf": {
+    "md": "S11_Capitulo_11_Sistemas_de_E_S_I_O.md",
+    "paginas": 14,
+    "sin_texto": [
+      4,
+      14
+    ],
+    "segundos": 71.2,
+    "ocr": true
+  },
+  "Semana_11/ejercicios_cap11.pdf": {
+    "md": "S11_ejercicios_cap11.md",
+    "paginas": 7,
+    "sin_texto": [
+      7
+    ],
+    "segundos": 29.4,
+    "ocr": true
+  },
+  "Semana_12/lab12_multiprocesadores.html": {
+    "md": "S12_lab12_multiprocesadores.md",
+    "paginas": 0,
+    "sin_texto": [],
+    "segundos": 4.4,
+    "ocr": true
+  },
+  "Semana_13/ejercicios_Multiprocesadores.pdf": {
+    "md": "S13_ejercicios_Multiprocesadores.md",
+    "paginas": 9,
+    "sin_texto": [],
+    "segundos": 52.8,
+    "ocr": true
+  },
+  "Semana_13/Miltiprocesadores.pdf": {
+    "md": "S13_Miltiprocesadores.md",
+    "paginas": 25,
+    "sin_texto": [],
+    "segundos": 103.1,
+    "ocr": true
+  },
+  "Semana_13/Presentacion_Multiprocesadores_Capitulo_12.pdf": {
+    "md": "S13_Presentacion_Multiprocesadores_Capitulo_12.md",
+    "paginas": 15,
+    "sin_texto": [
+      7,
+      11
+    ],
+    "segundos": 82.5,
+    "ocr": true
+  },
+  "Semana_14/apuntes.pdf": {
+    "md": "S14_apuntes.md",
+    "paginas": 18,
+    "sin_texto": [],
+    "segundos": 50.7,
+    "ocr": true
+  },
+  "Semana_14/Gestion_de_Procesos.pdf": {
+    "md": "S14_Gestion_de_Procesos.md",
+    "paginas": 12,
+    "sin_texto": [
+      9
+    ],
+    "segundos": 32.4,
+    "ocr": true
+  },
+  "Semana_14/Problemas.pdf": {
+    "md": "S14_Problemas.md",
+    "paginas": 11,
+    "sin_texto": [
+      11
+    ],
+    "segundos": 24.5,
+    "ocr": true
+  },
+  "Semana_15/Practica_Arquitectura_Computadoras.html": {
+    "md": "S15_Practica_Arquitectura_Computadoras.md",
+    "paginas": 0,
+    "sin_texto": [],
+    "segundos": 1.2,
+    "ocr": true
+  },
+  "Semana_2/X86/EL4314-ManualApoyoEnsambladorX86.pdf": {
+    "md": "S02_EL4314-ManualApoyoEnsambladorX86.md",
+    "paginas": 44,
+    "sin_texto": [],
+    "segundos": 380.8,
+    "ocr": true
+  },
+  "Semana_2/X86/GDB_Cheat_Sheet.pdf": {
+    "md": "S02_GDB_Cheat_Sheet.md",
+    "paginas": 2,
+    "sin_texto": [],
+    "segundos": 7.4,
+    "ocr": true
+  },
+  "Semana_3/Presentacion_Memoria_Capitulo_8.pdf": {
+    "md": "S03_Presentacion_Memoria_Capitulo_8.md",
+    "paginas": 12,
+    "sin_texto": [],
+    "segundos": 43.5,
+    "ocr": true
+  },
+  "Semana_4/Presentacion_Cache.pdf": {
+    "md": "S04_Presentacion_Cache.md",
+    "paginas": 15,
+    "sin_texto": [
+      6,
+      12,
+      13
+    ],
+    "segundos": 56.3,
+    "ocr": true
+  },
+  "Semana_4/Problemas_de_Memoria_Básica_consoluciones.pdf": {
+    "md": "S04_Problemas_de_Memoria_Basica_consoluciones.md",
+    "paginas": 6,
+    "sin_texto": [],
+    "segundos": 11.2,
+    "ocr": true
+  },
+  "Semana_5/Enunciados_cache_con_solución.pdf": {
+    "md": "S05_Enunciados_cache_con_solucion.md",
+    "paginas": 9,
+    "sin_texto": [
+      9
+    ],
+    "segundos": 16.8,
+    "ocr": true
+  },
+  "Semana_6/Memoria_Virtual__Lectura_y_Ejemplos.pdf": {
+    "md": "S06_Memoria_Virtual_Lectura_y_Ejemplos.md",
+    "paginas": 19,
+    "sin_texto": [
+      7
+    ],
+    "segundos": 59.5,
+    "ocr": true
+  },
+  "Semana_6/Presentacion_Memoria_Virtual_Capitulo_10.pdf": {
+    "md": "S06_Presentacion_Memoria_Virtual_Capitulo_10.md",
+    "paginas": 15,
+    "sin_texto": [
+      4,
+      9,
+      11
+    ],
+    "segundos": 51.3,
+    "ocr": true
+  },
+  "Semana_7/Práctica_memoria_virtual.pdf": {
+    "md": "S07_Practica_memoria_virtual.md",
+    "paginas": 6,
+    "sin_texto": [],
+    "segundos": 9.2,
+    "ocr": true
+  },
+  "Semana_8/Paralelismo_instrucciones_lectura.pdf": {
+    "md": "S08_Paralelismo_instrucciones_lectura.md",
+    "paginas": 22,
+    "sin_texto": [
+      15
+    ],
+    "segundos": 52.6,
+    "ocr": true
+  },
+  "Semana_8/Presentacion_Capitulo7_ILP.pdf": {
+    "md": "S08_Presentacion_Capitulo7_ILP.md",
+    "paginas": 22,
+    "sin_texto": [
+      3,
+      13,
+      14,
+      21
+    ],
+    "segundos": 64.3,
+    "ocr": true
+  }
+}
