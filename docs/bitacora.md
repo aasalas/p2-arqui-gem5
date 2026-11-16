@@ -96,3 +96,62 @@ aprendizaje individual (AC3) es un entregable aparte, por persona.
   el otro protocolo y con N = 256. `run_e6.sh` usa caché clásica y repite
   C4 y C9 con N = 256. El informe describe lo que hace el script; si se
   cambia el script, hay que actualizar la sección de E6.
+
+### Verificaciones V1–V9 y corridas E1–E6 (Claude Opus 5.5, Codespace)
+
+Codespace `standardLinux32gb` (4 núcleos, 16 GB) creado por Claude con el
+permiso de Aarón. Hizo falta agregar la *feature* `sshd` al devcontainer
+para manejarlo con `gh codespace ssh`.
+
+- **V1:** la imagen `v26-0` trae **gem5 24.1.0.1**, no la 26. `gem5
+  --version` no existe, así que `setup_env.sh` clonaba la rama `stable`, cuyas
+  `configs/` no cargan con este binario. Ahora lee la versión del encabezado
+  de arranque y clona `v24.1.0.1`. CPU: `ArmTimingSimpleCPU`, `ArmMinorCPU`,
+  `ArmO3CPU`.
+- **V2–V3:** `gemm_scalar` y `gemm_sve` (N = 16) verifican en gem5 y
+  `stats.txt` tiene dos bloques. Primera validación de la versión SVE.
+- **V4:** `sve_vl_se` llega al programa con 128–1024 bits. Con VL = 1024,
+  `TimingSimpleCPU` aborta (un acceso de 128 B cruza dos fronteras de línea);
+  con O3 funciona, y E3 usa O3.
+- **V5:** anchos y ROB aplicados según `config.ini`.
+- **V6:** `pthread_create` abortaba con `Syscall 435 out of range`: glibc 2.39
+  usa `clone3`. `src/common.h` define `__clone3` devolviendo `ENOSYS` y glibc
+  recurre a `clone`. Con 2 y 8 núcleos verifica.
+- **V7:** el binario `ALL` tiene `PROTOCOL = MULTIPLE` y las clases SLICC con
+  prefijo de protocolo. `configs/se_ruby.py` fija el protocolo y crea alias
+  antes de ejecutar `se.py`. Ambos protocolos corren.
+- **V8:** nombres de O3 correctos. Las métricas de Ruby se redefinieron:
+  invalidaciones = `Inv` + `Fwd_GETX` de las L1 (antes se sumaban también los
+  subtotales por estado), mensajes = `network.msg_count.*`, latencia =
+  `m_missLatencyHistSeqr::mean`. El tiempo se calcula con `simTicks/simFreq`
+  porque `simSeconds` tiene resolución de 1 µs.
+- **V9:** GEMM N = 128 con 8 núcleos O3 y Ruby tarda 55 s. El barrido
+  completo (81 corridas, 4 en paralelo) tardó unos 12 minutos.
+- **Fallos de gem5 encontrados y evitados:**
+  - `wbWidth = 2` con 8 núcleos aborta (`idx >= -past && idx <= future`) aun
+    con caché clásica; se aisló a ese parámetro y se deja en su valor por
+    defecto.
+  - `MOESI_CMP_directory` aborta (`NetDest::count`, `m_bits.size() > 0`) con
+    GEMM N = 128 en cuanto la L2 reemplaza líneas; con L2 de 1 MB no ocurre.
+    E5-B compara protocolos con N = 64.
+- **Error grave del analizador, corregido antes de usar datos:** gem5
+  escribe el marcador de fin con tres espacios y `parse_stats.py` nunca
+  cerraba el primer bloque, así que tomaba el segundo (ROI más la
+  verificación posterior). Con la ROI bien tomada, E4 pasó de S(8) = 5.74 a
+  7.96 con N = 64: la "fracción serial" era la verificación. También sumaba
+  dos veces los fallos de L1D (`overall` y `demand`). Todas las tablas se
+  regeneraron después de la corrección.
+- **Decisión E6:** se mantiene la caché clásica, porque E5-B mostró que el
+  protocolo no cambia el tiempo de GEMM.
+- **Resultados principales:** IPC de O3 saturado en W = 2 por la LQ de 32
+  entradas; SVE hasta 21× si los datos caben en L1D y 9.5× si no (L1D con 4
+  MSHR, bloqueada 74 % de los ciclos); escalamiento casi ideal hasta 8
+  núcleos; falso compartido hasta 11× más lento con MESI. Recomendación: C9
+  (8 núcleos, W = 2, VL 256, costo 24); con presupuesto 16, C3.
+- **Informe:** 6 páginas, sin advertencias ni cajas desbordadas.
+- **Desensamblado:** en `gemm_scalar` el bucle de cálculo solo usa `fmul` y
+  `fadd` escalares (los registros `v` aparecen solo en la inicialización,
+  fuera de la ROI). `gemm_sve` usa `whilelt`, `ld1w`, `fmad` y `st1w` sobre
+  registros `z`. La multiplicación-suma fusionada de SVE explica su suma de
+  verificación distinta en la sexta cifra.
+- El Codespace se borró al terminar.
