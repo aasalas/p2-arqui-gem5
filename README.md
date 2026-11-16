@@ -13,13 +13,62 @@ se recomienda un diseño bajo un presupuesto de 32 unidades de costo:
 Costo = N_núcleos × (W_issue / 2 + VL / 128)
 ```
 
-El enunciado completo está en [docs/enunciado.md](docs/enunciado.md).
+## Estado
+
+Planificación terminada; todavía no hay simulaciones. Lo siguiente es abrir
+el Codespace y cerrar las verificaciones V1–V9 de [docs/plan.md](docs/plan.md).
 
 ## Integrantes
 
-- Aarón Salas
-- Franco Román
-- Jesús Avendaño
+| Nombre | GitHub |
+|---|---|
+| Aarón Salas | `aasalas` |
+| Franco Román Vargas | `francorv961` |
+| Jesús Solís | `JesusSolis-LN` |
+
+## Por dónde empezar
+
+| Documento | Para qué |
+|---|---|
+| [docs/enunciado.md](docs/enunciado.md) | Requisitos, experimentos E1–E6, entregables y rúbrica |
+| [docs/plan.md](docs/plan.md) | Plan vigente: decisiones, corridas, cronograma y riesgos |
+| [docs/auditoria_plan.md](docs/auditoria_plan.md) | Qué se corrigió del borrador y por qué |
+| [docs/bitacora.md](docs/bitacora.md) | Qué se hizo, qué falló y qué falta |
+| [docs/context/mapa_contexto.md](docs/context/mapa_contexto.md) | Qué material del curso citar en cada experimento |
+| [docs/references/referencias_curso.md](docs/references/referencias_curso.md) | Entradas BibTeX del material del curso |
+| [CLAUDE.md](CLAUDE.md) | Reglas para los LLM que trabajen en el repo |
+
+## Entorno
+
+No hay que compilar gem5. El repo trae un `.devcontainer` con la imagen
+oficial `ghcr.io/gem5/devcontainer:v26-0`, que incluye el simulador
+(`/usr/local/bin/gem5`, build `ALL`) y el compilador cruzado
+`aarch64-linux-gnu-gcc`.
+
+1. En GitHub: **Code → Codespaces → Create codespace on develop**, con una
+   máquina de 4 núcleos y 16 GB.
+2. Al crearse corre `scripts/setup_env.sh`, que clona las fuentes de gem5 en
+   `gem5/` (solo para `configs/` y `util/m5`) y compila `libm5.a`.
+3. Anotar aquí la versión que imprime `gem5 --version`: *pendiente*.
+
+La cuota gratuita es de 120 core-horas al mes por cuenta (180 con el Student
+Pack). Borrar el Codespace al terminar: detenido también consume
+almacenamiento.
+
+También funciona en cualquier máquina con Docker y la extensión Dev
+Containers de VS Code.
+
+## Estructura
+
+```
+src/       benchmarks en C (gemm_scalar, gemm_sve, gemm_omp, false_sharing)
+configs/   configuración de gem5
+scripts/   setup_env.sh, run_e1.sh … run_e6.sh, parse_stats.py, gráficos
+results/   una carpeta por corrida (stats.txt, config.ini) y los CSV
+report/    informe IEEE (LaTeX) y figuras
+tools/     utilidades ajenas a los experimentos (transcripción con Docling)
+docs/      enunciado, plan, bitácora, contexto del curso y referencias
+```
 
 ## Flujo de trabajo con git
 
