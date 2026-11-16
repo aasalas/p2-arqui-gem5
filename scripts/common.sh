@@ -51,11 +51,16 @@ cpu_model_name() {
     fi
 }
 
-# Devuelve la cadena --param para fijar los 8 anchos de O3CPU y el ROB.
+# Devuelve la cadena --param para fijar los anchos de O3CPU y el ROB.
+# wbWidth se deja en su valor por defecto (8): en gem5 24.1, con wbWidth
+# angosto y varios núcleos, más instrucciones terminan en un ciclo de las que
+# caben en la ventana de writeback y gem5 aborta con
+# "Assertion `idx >= -past && idx <= future' failed" (comprobado con
+# gemm_omp, N = 64, 8 núcleos). El enunciado no pide escalar wbWidth.
 o3_params() {
     local w="$1"
     local rob="${2:-192}"
-    echo "system.cpu[:].fetchWidth=${w};system.cpu[:].decodeWidth=${w};system.cpu[:].renameWidth=${w};system.cpu[:].dispatchWidth=${w};system.cpu[:].issueWidth=${w};system.cpu[:].wbWidth=${w};system.cpu[:].commitWidth=${w};system.cpu[:].squashWidth=${w};system.cpu[:].numROBEntries=${rob}"
+    echo "system.cpu[:].fetchWidth=${w};system.cpu[:].decodeWidth=${w};system.cpu[:].renameWidth=${w};system.cpu[:].dispatchWidth=${w};system.cpu[:].issueWidth=${w};system.cpu[:].commitWidth=${w};system.cpu[:].squashWidth=${w};system.cpu[:].numROBEntries=${rob}"
 }
 
 # Devuelve la cadena --param para fijar la longitud vectorial SVE en modo SE.

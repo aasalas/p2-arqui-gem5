@@ -3,8 +3,8 @@
 #
 # Parte A (12 corridas): false_sharing (nopad vs. pad) × cores ∈ {2, 4, 8}
 #   × protocolo ∈ {MESI_Two_Level, MOESI_CMP_directory} en TimingSimpleCPU.
-# Parte B (12 corridas): gemm_omp × N ∈ {64, 128} × cores ∈ {2, 4, 8}
-#   × protocolo ∈ {MESI_Two_Level, MOESI_CMP_directory} en O3CPU (W = 2).
+# Parte B (9 corridas): gemm_omp × cores ∈ {2, 4, 8} en O3CPU (W = 2): con
+#   N = 64 en ambos protocolos y con N = 128 solo en MESI_Two_Level (ver abajo).
 #
 # El gem5 de la imagen (build ALL) trae ambos protocolos compilados; el
 # protocolo se elige al ejecutar con el envoltorio configs/se_ruby.py.
@@ -52,8 +52,15 @@ for proto in MESI_Two_Level MOESI_CMP_directory; do
         done
     done
 
-    # Parte B: GEMM multihilo bajo Ruby
+    # Parte B: GEMM multihilo bajo Ruby.
+    # MOESI_CMP_directory con N = 128 se omite: en gem5 24.1 (build ALL) aborta
+    # con "Assertion `m_bits.size() > 0' failed" en NetDest::count() en cuanto
+    # la L2 de 256 kB tiene que reemplazar líneas (con 2, 4 y 8 núcleos; con
+    # L2 de 1 MB no ocurre). La comparación entre protocolos se hace con N = 64.
     for n in 64 128; do
+        if [ "$proto" = "MOESI_CMP_directory" ] && [ "$n" = 128 ]; then
+            continue
+        fi
         for cores in 2 4 8; do
             out_dir="$ROOT_DIR/results/e5/gemm_${ptag}_c${cores}_n${n}"
             run_ruby_sim "$proto" "$out_dir" \
