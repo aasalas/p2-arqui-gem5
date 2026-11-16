@@ -247,10 +247,22 @@ def plot_e6(rows: list[dict[str, str]]) -> None:
         (float(r["cost"]), float(r["sim_seconds"]) * 1e3, r["candidate"]) for r in cands
     ]
     ax.scatter([p[0] for p in pts], [p[1] for p in pts], color="#005a9c", zorder=3)
-    for cost, ms, cid in pts:
-        ax.annotate(
-            cid, (cost, ms), xytext=(3, 3), textcoords="offset points", fontsize=7
+    # Candidatas con el mismo costo y tiempos casi iguales (p. ej. C4 y C9) se
+    # etiquetan una arriba y otra abajo para que los nombres no se encimen.
+    span = max(p[1] for p in pts) - min(p[1] for p in pts) or 1.0
+    placed: list[tuple[float, float]] = []
+    for cost, ms, cid in sorted(pts, key=lambda p: (p[0], -p[1])):
+        clash = any(
+            abs(cost - c) < 1.0 and abs(ms - m) < 0.05 * span for c, m in placed
         )
+        ax.annotate(
+            cid,
+            (cost, ms),
+            xytext=(4, -9) if clash else (4, 3),
+            textcoords="offset points",
+            fontsize=7,
+        )
+        placed.append((cost, ms))
 
     # Frontera de Pareto (menor tiempo a medida que aumenta el costo)
     pts_sorted = sorted(pts, key=lambda x: (x[0], x[1]))
@@ -271,7 +283,9 @@ def plot_e6(rows: list[dict[str, str]]) -> None:
         ax.legend(frameon=True)
 
     ax.set_xlabel("Costo arquitectural (presupuesto $\\leq 32$)")
-    ax.set_ylabel("Tiempo de ejecución en la ROI (ms)")
+    ax.set_ylabel("Tiempo en la ROI (ms)")
+    ax.set_xlim(right=max(p[0] for p in pts) + 2.5)
+    ax.margins(y=0.12)
     ax.grid(True, linestyle=":", alpha=0.5)
     save_ieee_fig(fig, "e6_pareto_cost_time")
 

@@ -26,6 +26,8 @@
 # ---------------------------------------------------------------------
 results/**/config.json
 results/**/config.dot*
+results/**/*.dot
+results/**/citations.bib
 results/**/*.svg
 results/**/*.pdf
 results/**/fs/
@@ -87,3 +89,6 @@ Desktop.ini
 *~
 .vscode/
 .idea/
+
+# Salida del programa simulado (suma de verificación): se versiona
+!results/**/sim.log

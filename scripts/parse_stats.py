@@ -22,8 +22,10 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT_DIR / "results"
 
-BEGIN_MARKER = "---------- Begin Simulation Statistics ----------"
-END_MARKER = "---------- End Simulation Statistics ----------"
+# gem5 escribe el marcador de fin con tres espacios ("Statistics   ------"),
+# así que los marcadores se reconocen por su texto y no por la línea exacta.
+BEGIN_MARKER = "Begin Simulation Statistics"
+END_MARKER = "End Simulation Statistics"
 
 _STAT_LINE_RE = re.compile(
     r"^([A-Za-z0-9_.:+-]+)\s+([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
@@ -43,21 +45,23 @@ def parse_first_roi_block(stats_path: Path) -> tuple[dict[str, float], int]:
     """
     metrics: dict[str, float] = {}
     in_block = False
+    first_closed = False
     blocks_seen = 0
 
     with stats_path.open(encoding="utf-8", errors="replace") as fh:
         for raw in fh:
             line = raw.strip()
-            if line == BEGIN_MARKER:
+            if line.startswith("-") and BEGIN_MARKER in line:
                 blocks_seen += 1
-                if blocks_seen == 1:
-                    in_block = True
+                in_block = blocks_seen == 1
                 continue
-            if line == END_MARKER:
+            if line.startswith("-") and END_MARKER in line:
                 if in_block:
-                    in_block = False
+                    first_closed = True
+                in_block = False
                 continue
-            if in_block and line and not line.startswith("#"):
+            # Solo el primer bloque (la ROI); los siguientes solo se cuentan.
+            if in_block and not first_closed and line and not line.startswith("#"):
                 m = _STAT_LINE_RE.match(line)
                 if m:
                     metrics[m.group(1)] = float(m.group(2))
@@ -102,12 +106,18 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
             file=sys.stderr,
         )
 
-    sim_seconds = _first_match(stats, ["simSeconds", "sim_seconds"])
     sim_ticks = _first_match(stats, ["simTicks", "sim_ticks"])
+    sim_freq = _first_match(stats, ["simFreq", "sim_freq"])
     sim_insts = _first_match(stats, ["simInsts", "sim_insts"])
+    # simSeconds se imprime con solo 6 decimales (resolución de 1 us), así que
+    # el tiempo se calcula con simTicks / simFreq, que son enteros exactos.
+    if sim_ticks > 0 and sim_freq > 0:
+        sim_seconds = sim_ticks / sim_freq
+    else:
+        sim_seconds = _first_match(stats, ["simSeconds", "sim_seconds"])
 
     # En multicore tomamos el máximo de ciclos entre los núcleos activos.
-    cycles = _max_regex(stats, r"^system\.cpu\d*\.(numCycles|clk_domain\.clock)$")
+    cycles = _max_regex(stats, r"^system\.cpu\d*\.numCycles$")
     if cycles == 0.0:
         cycles = _first_match(stats, ["system.cpu.numCycles"])
 
@@ -118,11 +128,11 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
 
     l1d_misses = _sum_regex(
         stats,
-        r"^system\.cpu\d*\.dcache\.(overallMisses::total|overall_misses::total|demandMisses::total)$",
+        r"^system\.cpu\d*\.dcache\.(overallMisses::total|overall_misses::total)$",
     )
     l1d_accesses = _sum_regex(
         stats,
-        r"^system\.cpu\d*\.dcache\.(overallAccesses::total|overall_accesses::total|demandAccesses::total)$",
+        r"^system\.cpu\d*\.dcache\.(overallAccesses::total|overall_accesses::total)$",
     )
     l1d_miss_rate = (l1d_misses / l1d_accesses) if l1d_accesses > 0 else 0.0
 
@@ -155,15 +165,25 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
         r"^system\.cpu\d*\.(commit\.branchMispredicts|branchPred\.condIncorrect)$",
     )
 
-    # Eventos Ruby de coherencia (E5)
-    ruby_inv = _sum_regex(stats, r"ruby.*(Inv|invalidation|L1_Replacement)")
-    ruby_msgs = _sum_regex(stats, r"ruby\.network\.(msg_count|flits_received)")
-    ruby_miss_lat = _max_regex(stats, r"ruby.*(miss_latency|average_latency)")
+    # Eventos Ruby de coherencia (E5), comprobados en gem5 24.1 con
+    # MESI_Two_Level y MOESI_CMP_directory. Una L1 pierde su copia por una
+    # invalidación de una copia compartida (Inv) o porque otro núcleo pide la
+    # línea para escribir mientras ella la tiene modificada (Fwd_GETX); solo
+    # se suman los totales, no los subtotales por estado.
+    ruby_inv = _sum_regex(
+        stats, r"^system\.ruby\.L1Cache_Controller\.(Inv|Fwd_GETX)::total$"
+    )
+    ruby_fwd_gets = _first_match(
+        stats, ["system.ruby.L1Cache_Controller.Fwd_GETS::total"]
+    )
+    ruby_msgs = _sum_regex(stats, r"^system\.ruby\.network\.msg_count\.[A-Za-z_]+$")
+    ruby_misses = _first_match(stats, ["system.ruby.m_missLatencyHistSeqr::total"])
+    ruby_miss_lat = _first_match(stats, ["system.ruby.m_missLatencyHistSeqr::mean"])
 
     return {
         "run": run_dir.name,
         "roi_blocks": n_blocks,
-        "sim_seconds": round(sim_seconds, 9),
+        "sim_seconds": round(sim_seconds, 12),
         "sim_ticks": int(sim_ticks),
         "sim_insts": int(sim_insts),
         "cycles": int(cycles),
@@ -180,7 +200,9 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
         "reg_full": int(reg_full),
         "branch_mispredicts": int(branch_misp),
         "ruby_invalidations": int(ruby_inv),
+        "ruby_fwd_gets": int(ruby_fwd_gets),
         "ruby_messages": int(ruby_msgs),
+        "ruby_misses": int(ruby_misses),
         "ruby_miss_latency": round(ruby_miss_lat, 4),
     }
 

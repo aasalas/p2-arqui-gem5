@@ -179,19 +179,19 @@ def table_e4(rows: list[Row]) -> str | None:
 
 
 def table_e5(rows: list[Row]) -> str | None:
-    """E5: falso compartido y GEMM (N = 128) bajo MESI y MOESI."""
+    """E5: falso compartido y GEMM (N = 64) bajo MESI y MOESI."""
     proto = {"mesi": "MESI", "moesi": "MOESI"}
     body = []
     for r in rows:
         m_fs = re.fullmatch(r"fs_(mesi|moesi)_(nopad|pad)_c(\d+)", r["run"])
-        m_gm = re.fullmatch(r"gemm_(mesi|moesi)_c(\d+)_n128", r["run"])
+        m_gm = re.fullmatch(r"gemm_(mesi|moesi)_c(\d+)_n64", r["run"])
         if m_fs:
             key = (0, m_fs.group(2) == "pad", m_fs.group(1), int(m_fs.group(3)))
             prog = f"FS {m_fs.group(2)}"
             p, cores = m_fs.group(1), m_fs.group(3)
         elif m_gm:
             key = (1, False, m_gm.group(1), int(m_gm.group(2)))
-            prog = "GEMM 128"
+            prog = "GEMM 64"
             p, cores = m_gm.group(1), m_gm.group(2)
         else:
             continue
