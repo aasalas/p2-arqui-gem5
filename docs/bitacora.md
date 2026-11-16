@@ -23,8 +23,8 @@ aprendizaje individual (AC3) es un entregable aparte, por persona.
 - Gemini 4 Hydrogen leyó el enunciado y todo el material transcrito y
   produjo `docs/context/mapa_contexto.md` (qué citar para cada experimento),
   `docs/references/referencias_curso.md` (entradas BibTeX) y el borrador
-  `docs/plan_borrador_gemini.md`. Se comprobaron 14 de sus citas: 13 bien.
-- Claude auditó el borrador (`docs/auditoria_plan.md`) y escribió
+  `docs/archivo/plan_borrador_gemini.md`. Se comprobaron 14 de sus citas: 13 bien.
+- Claude auditó el borrador (`docs/archivo/auditoria_plan.md`) y escribió
   `docs/plan.md`, que es el plan vigente.
 - **Entorno decidido:** GitHub Codespaces con la imagen
   `ghcr.io/gem5/devcontainer:v26-0`, que ya trae gem5 compilado (build `ALL`)

@@ -2,7 +2,7 @@
 
 > Borrador generado por Gemini 4 Hydrogen el 16-11-2026. Se conserva tal cual como
 > registro. **No es el plan vigente:** la versión auditada y corregida es `docs/plan.md`,
-> y los cambios están explicados en `docs/auditoria_plan.md`.
+> y los cambios están explicados en `docs/archivo/auditoria_plan.md`.
 
 Proyecto 2 de Arquitectura de Computadores (EL4314, II-2026): **Arquitecturas paralelas para la multiplicación de matrices en gem5**.
 - **Inicio:** lunes 16-11-2026 · **Entrega:** lunes 30-11-2026 (**14 días / 2 semanas**, no 4).
