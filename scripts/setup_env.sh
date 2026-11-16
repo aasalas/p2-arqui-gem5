@@ -24,6 +24,15 @@ command -v aarch64-linux-gnu-gcc >/dev/null || {
     exit 1
 }
 
+# La imagen no trae matplotlib (ni pip), que usa scripts/plot_results.py.
+if ! python3 -c "import matplotlib" 2>/dev/null; then
+    echo "Instalando python3-matplotlib ..."
+    SUDO=""
+    [ "$(id -u)" -ne 0 ] && SUDO="sudo"
+    $SUDO apt-get update -qq
+    $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq python3-matplotlib
+fi
+
 # 1. Versión del binario y clon de las fuentes en esa etiqueta.
 # gem5 no tiene --version: la versión sale en el encabezado que imprime al
 # ejecutar cualquier guion, así que se le pasa uno vacío.
