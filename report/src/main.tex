@@ -2,49 +2,64 @@
 \IEEEoverridecommandlockouts
 
 \usepackage[utf8]{inputenc}
-\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands,es-noitemize]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{cite}
 \usepackage{array}
-\usepackage[table]{xcolor}
-\usepackage[output-decimal-marker={.}]{siunitx}
+\usepackage[output-decimal-marker={.},group-separator={\,}]{siunitx}
 \usepackage[hidelinks]{hyperref}
 
+\urlstyle{tt}
 \graphicspath{{../figures/}}
 \sisetup{detect-all,per-mode=symbol}
 
-% Macro para insertar la figura real cuando exista en report/figures/
-% o un recuadro informativo mientras las corridas en Codespaces esten pendientes.
+% Figura de un experimento: report/figures/<archivo>, generada por
+% scripts/plot_results.py. Mientras no exista se muestra un recuadro con el
+% comando que la produce.
 \newcommand{\includeexpfig}[2]{%
   \IfFileExists{../figures/#1}{%
     \includegraphics[width=\columnwidth]{#1}%
   }{%
-    \fbox{\parbox{0.92\columnwidth}{\centering\footnotesize\rule{0pt}{10pt}%
-      \textbf{Figura pendiente: \texttt{#1}}\par\vspace{2pt}%
-      Se genera con \texttt{#2} y \texttt{scripts/plot\_results.py}.\vspace{4pt}}}%
+    \fbox{\parbox{0.9\columnwidth}{\centering\footnotesize\rule{0pt}{10pt}%
+      \textbf{Figura pendiente:} \texttt{\detokenize{#1}}\par
+      Se genera con \texttt{#2}.\vspace{3pt}}}%
   }%
 }
 
-\title{Evaluaci\'on Cuantitativa de Arquitecturas Paralelas para Multiplicaci\'on de Matrices Densas (GEMM) en \texttt{gem5} bajo Restricci\'on de Costo}
+% Tabla de un experimento: report/tables/<exp>.tex, generada por
+% scripts/make_tables.py a partir de results/<exp>/<exp>_summary.csv.
+% Ningún número de simulación se escribe a mano en este archivo.
+\newcommand{\exptable}[1]{%
+  \IfFileExists{../tables/#1.tex}{%
+    \input{../tables/#1.tex}%
+  }{%
+    \fbox{\parbox{0.9\columnwidth}{\centering\footnotesize\rule{0pt}{10pt}%
+      \textbf{Datos pendientes:} \texttt{report/tables/#1.tex}\par
+      Se genera con \texttt{bash scripts/run\_#1.sh}.\vspace{3pt}}}%
+  }%
+}
+
+\title{Evaluación de arquitecturas paralelas para la multiplicación de matrices densas (GEMM) en \texttt{gem5} bajo una restricción de costo}
 
 \author{
-\IEEEauthorblockN{Aar\'on Salas}
-\IEEEauthorblockA{\textit{Escuela de Ingenier\'ia Electr\'onica}\\
-\textit{Instituto Tecnol\'ogico de Costa Rica}\\
+\IEEEauthorblockN{Aarón Salas}
+\IEEEauthorblockA{\textit{Escuela de Ingeniería Electrónica}\\
+\textit{Instituto Tecnológico de Costa Rica}\\
 Cartago, Costa Rica\\
 aasalas@estudiantec.cr}
 \and
-\IEEEauthorblockN{Franco Rom\'an Vargas}
-\IEEEauthorblockA{\textit{Escuela de Ingenier\'ia Electr\'onica}\\
-\textit{Instituto Tecnol\'ogico de Costa Rica}\\
+\IEEEauthorblockN{Franco Román Vargas}
+\IEEEauthorblockA{\textit{Escuela de Ingeniería Electrónica}\\
+\textit{Instituto Tecnológico de Costa Rica}\\
 Cartago, Costa Rica\\
 francoroman@estudiantec.cr}
 \and
-\IEEEauthorblockN{Jes\'us Sol\'is}
-\IEEEauthorblockA{\textit{Escuela de Ingenier\'ia Electr\'onica}\\
-\textit{Instituto Tecnol\'ogico de Costa Rica}\\
+\IEEEauthorblockN{Jesús Solís}
+\IEEEauthorblockA{\textit{Escuela de Ingeniería Electrónica}\\
+\textit{Instituto Tecnológico de Costa Rica}\\
 Cartago, Costa Rica\\
 jesussolis@estudiantec.cr}
 }
@@ -54,169 +69,255 @@ jesussolis@estudiantec.cr}
 \maketitle
 
 \begin{abstract}
-La multiplicaci\'on de matrices densas en precisi\'on simple ($\mathbf{C} = \mathbf{A}\times\mathbf{B}$, n\'ucleo tipo GEMM) concentra m\'as del \SI{80}{\percent} del tiempo de c\'omputo en cargas de inferencia de aprendizaje profundo en el borde. En este trabajo se eval\'ua de forma sistem\'atica y reproducible el espacio de dise\~no microarquitect\'onico de un procesador ARMv8-A con la Extensi\'on Vectorial Escalable (SVE) en el simulador de eventos discretos \texttt{gem5} (modo \textit{Syscall Emulation}, SE) a trav\'es de seis experimentos incrementales (E1--E6): (E1) l\'inea base en orden vs.\ fuera de orden (\texttt{TimingSimpleCPU}, \texttt{MinorCPU} y \texttt{O3CPU}), (E2) escalamiento del ancho superescalar $W \in \{1,2,4,8\}$ y del \textit{Reorder Buffer} $\text{ROB} \in \{32,64,192\}$, (E3) paralelismo de datos agn\'ostico a la longitud vectorial con intr\'insecos ACLE SVE para $\text{VL} \in \{128,256,512,1024\}\text{ bits}$, (E4) escalabilidad multiprocesador de $1$ a $8$ n\'ucleos con \texttt{pthreads} y ajuste de la ley de Amdahl, (E5) impacto de los protocolos de coherencia Ruby (\texttt{MESI\_Two\_Level} frente a \texttt{MOESI\_CMP\_directory}) bajo falso compartido (\textit{false sharing}) con y sin alineaci\'on a l\'inea de cach\'e de \SI{64}{B}, y (E6) exploraci\'on conjunta bajo un presupuesto de $\text{Costo} = N_{\text{n\'ucleos}}\cdot(W_{\text{issue}}/2 + \text{VL}/128) \le 32$. Todas las m\'etricas se extraen exclusivamente dentro de la Regi\'on de Inter\'es (ROI) delimitada con \texttt{m5\_reset\_stats()} y \texttt{m5\_dump\_stats()}.
+Se evalúa en \texttt{gem5} (modo SE, ARMv8-A con SVE) qué combinación de núcleos, ancho superescalar, longitud vectorial y protocolo de coherencia minimiza el tiempo de la multiplicación de matrices densas en precisión simple $\mathbf{C}=\mathbf{A}\times\mathbf{B}$ con un presupuesto $\text{Costo}=N_{\text{núc}}(W/2+\text{VL}/128)\le 32$. Seis experimentos aíslan cada eje de paralelismo: la línea base en orden y fuera de orden (E1), el ancho de emisión y el ROB (E2), la extensión vectorial escalable con VL de 128 a 1024 bits (E3), el multiprocesador de 1 a 8 núcleos con la ley de Amdahl (E4), los protocolos \texttt{MESI\_Two\_Level} y \texttt{MOESI\_CMP\_directory} frente al falso compartido (E5) y la exploración conjunta de diez candidatas con frontera de Pareto (E6). Toda métrica proviene del primer bloque de \texttt{stats.txt}, delimitado por \texttt{m5\_reset\_stats()} y \texttt{m5\_dump\_stats()}, y cada tabla y figura se regenera con un solo comando por experimento. Para cada experimento se plantea una hipótesis causal respaldada por el material del curso y por la literatura, que los datos de la simulación confirman o refutan.
 \end{abstract}
 
 \begin{IEEEkeywords}
-ARMv8-A, coherencia de cach\'e, falso compartido, frontera de Pareto, \texttt{gem5}, GEMM, ILP, ley de Amdahl, MESI, MOESI, SVE.
+ARMv8-A, coherencia de caché, falso compartido, \texttt{gem5}, GEMM, ILP, ley de Amdahl, MESI, MOESI, SVE.
 \end{IEEEkeywords}
 
-\section{Introducci\'on y Modelo de Costo}
-El despliegue de modelos de redes neuronales en procesadores para el borde (\textit{edge inference}) exige maximizar el rendimiento del producto matricial denso en punto flotante de precisi\'on simple ($\text{FP32}$), $\mathbf{C} = \mathbf{A} \times \mathbf{B}$ con $\mathbf{A}, \mathbf{B}, \mathbf{C} \in \mathbb{R}^{N\times N}$, bajo severas restricciones de \'area de silicio y presupuesto t\'ermico \cite{hennessy2017computer,goto2008anatomy}. Un arquitecto de computadores dispone de tres ejes ortogonales de paralelismo en la taxonom\'ia de Flynn extendida \cite{curso:ilp,carter2002schaum}:
-\begin{enumerate}
-  \item \textbf{Paralelismo a nivel de instrucci\'on (ILP):} incrementar el ancho superescalar de emisi\'on $W_{\text{issue}}$ y la ventana de instrucciones fuera de orden (\textit{Reorder Buffer}, ROB, e \textit{Instruction Queue}, IQ) \cite{smith1995superscalar,curso:ilp_lectura}.
-  \item \textbf{Paralelismo a nivel de datos (DLP / SIMD escalable):} ampliar la longitud vectorial $\text{VL}$ mediante registros predicados de longitud agn\'ostica en ARMv8-A SVE \cite{stephens2017arm}.
-  \item \textbf{Paralelismo a nivel de hilo (TLP):} replicar $N_{\text{n\'ucleos}}$ procesadores en un sistema multiprocesador de memoria compartida coherente \cite{hill2008amdahl,curso:mp_lectura}.
-\end{enumerate}
-
-Para modelar el compromiso entre estos tres ejes, el proyecto impone una funci\'on de costo aditiva por n\'ucleo y multiplicativa en el n\'umero de n\'ucleos \cite{hill2008amdahl}:
+\section{Introducción y modelo de costo}
+La multiplicación de matrices densas (GEMM) es el núcleo de cómputo de las capas totalmente conectadas de una red neuronal, por lo que un procesador para inferencia en el borde se juzga en buena medida por su rendimiento en ella \cite{goto2008anatomy}. El arquitecto dispone de tres formas de paralelismo: entre instrucciones de un mismo flujo (ILP), sobre varios datos con una sola instrucción (SIMD) y entre varios flujos de instrucciones (MIMD) \cite[p.~2]{curso:ilp}. Cada una tiene un costo en área, y el proyecto lo modela así:
 \begin{equation}
-  \text{Costo}\left(N_{\text{n\'uc.}}, W_{\text{issue}}, \text{VL}\right)
-  = N_{\text{n\'uc.}} \left(\frac{W_{\text{issue}}}{2} + \frac{\text{VL}}{128}\right) \le 32,
+  \text{Costo} = N_{\text{núc}}\left(\frac{W}{2} + \frac{\text{VL}}{128}\right) \le 32,
   \label{eq:costo}
 \end{equation}
-donde $N_{\text{n\'ucleos}} \in \{1,2,4,8\}$, $W_{\text{issue}} \in \{1,2,4,8\}$ instrucciones/ciclo y $\text{VL} \in \{128,256,512,1024\}\text{ bits}$ (adoptando $\text{VL}=128$ como unidad base en modo escalar NEON/FP). El objetivo de este estudio es determinar, con evidencia experimental en \texttt{gem5} \cite{binkert2011gem5,curso:gem5_manual}, qu\'e combinaci\'on de par\'ametros y protocolo de coherencia minimiza el tiempo de ejecuci\'on de GEMM para $N=128$ y maximiza la eficiencia por unidad de costo sobre la frontera de Pareto.
+con $N_{\text{núc}}\in\{1,2,4,8\}$, ancho de emisión $W\in\{1,2,4,8\}$ y longitud vectorial $\text{VL}\in\{128,256,512,1024\}$ bits. El costo crece en forma lineal con el número de núcleos y con el tamaño de cada núcleo, de modo que el presupuesto obliga a elegir entre pocos núcleos grandes y muchos pequeños, el mismo dilema que Hill y Marty analizan con la ley de Amdahl \cite{hill2008amdahl}.
 
-\section{Metodolog\'ia Experimental y Delimitaci\'on de la ROI}
-\subsection{Entorno de Simulaci\'on y Compilaci\'on Cruzada}
-Las simulaciones se ejecutan sobre la imagen oficial \texttt{ghcr.io/gem5/devcontainer:v26-0}, que provee el binario unificado \texttt{gem5} (compilaci\'on \texttt{ALL} con soporte AArch64, SVE y protocolos SLICC/Ruby) y el compilador cruzado \texttt{aarch64-linux-gnu-gcc} (GCC~13). Todos los binarios se compilan con est\'andar \texttt{-std=c11 -O3 -static -no-pie -fno-pie} para garantizar compatibilidad con el cargador ELF de \texttt{gem5} en modo SE sin fallos de inicializaci\'on de \textit{Thread-Local Storage} (TLS) en \texttt{glibc}.
+La pregunta que responde este trabajo es: con un costo $\le 32$, ¿qué arquitectura minimiza el tiempo de GEMM con $N=128$, y cuál ofrece el mejor rendimiento por unidad de costo? Los experimentos E1--E5 caracterizan cada eje por separado, y E6 los combina.
 
-\subsection{Implementaci\'on de Benchmarks y Aislamiento de la ROI}
-Se implementaron cuatro programas en \texttt{src/} apoyados sobre el encabezado com\'un \texttt{src/common.h}:
-\begin{itemize}
-  \item \textbf{\texttt{gemm\_scalar.c}:} multiplicaci\'on de matrices con orden de bucles \texttt{ikj} (recorrido unitario por filas con localidad espacial unitaria $\text{stride}=1$ en $\mathbf{B}$ y $\mathbf{C}$ \cite{goto2008anatomy,curso:cache_pres}) compilada con \texttt{-fno-tree-vectorize} y \texttt{\#pragma GCC optimize("no-tree-vectorize")} para impedir que GCC emita instrucciones SIMD NEON en la l\'inea base.
-  \item \textbf{\texttt{gemm\_sve.c}:} kernel \texttt{ikj} vectorizado explícitamente mediante intr\'insecos ARM C Language Extensions (ACLE) en \texttt{<arm\_sve.h>}. El bucle interno controla los carriles activos con el predicado \texttt{pg = svwhilelt\_b32(j, n)} y acumula mediante \texttt{svmla\_f32\_m(pg, vc, va, vb)}, operando sin cambios de c\'odigo para cualquier $\text{VL} \in [128, 1024]\text{ bits}$ \cite{stephens2017arm}.
-  \item \textbf{\texttt{gemm\_omp.c} (y \texttt{gemm\_omp\_sve}):} paralelizaci\'on est\'atica por bloques contiguos de filas de $\mathbf{C}$ sobre \texttt{pthreads}. Para evitar que la sobrecarga del sistema operativo simulado (\texttt{clone}) contamine las m\'etricas, se emplean \textbf{tres barreras POSIX} (\texttt{pthread\_barrier\_wait}): (1) todos los hilos se crean fuera de la ROI y esperan en la barrera~1; (2) el hilo~$0$ ejecuta \texttt{m5\_reset\_stats(0,0)} y libera la barrera~2; (3) tras calcular su partici\'on de filas, todos los hilos sincronizan en la barrera~3 y el hilo~$0$ invoca \texttt{m5\_dump\_stats(0,0)}.
-  \item \textbf{\texttt{false\_sharing.c}:} microbenchmark de estr\'es de coherencia donde $T$ hilos incrementan $10^5$ veces su contador \texttt{volatile int64\_t}. En modo \texttt{nopad}, los contadores son adyacentes ($\Delta = \SI{8}{B}$) y hasta $8$ hilos compiten por la misma l\'inea de cach\'e de \SI{64}{B}; en modo \texttt{pad}, cada contador se alinea en su propia l\'inea de \SI{64}{B} (\texttt{\_\_attribute\_\_((aligned(64)))}).
-\end{itemize}
-
-La inicializaci\'on determinista (generador congruencial lineal con semilla fija) y la validaci\'on num\'erica contra una referencia en \texttt{double} se ejecutan estrictamente fuera de la ROI. En la verificaci\'on nativa (\texttt{make check}, $N=16$), las cuatro variantes producen $\text{checksum} = -13.939576$ y un error absoluto m\'aximo de $\SI{4.501e-7}{} < 10^{-5}$. El script \texttt{scripts/parse\_stats.py} procesa \textbf{\'unicamente el primer bloque} (\texttt{Begin/End Simulation Statistics}) de cada \texttt{stats.txt}, correspondiente al intervalo exacto entre \texttt{m5\_reset\_stats} y \texttt{m5\_dump\_stats}.
-
-\section{E1: L\'inea Base de un N\'ucleo}
-En el Experimento~E1 se eval\'ua \texttt{gemm\_scalar} para $N \in \{64, 128\}$ sobre tres modelos de CPU de un solo n\'ucleo con cach\'es L1I (\SI{32}{kB}), L1D (\SI{32}{kB}) y L2 unificada (\SI{256}{kB}): \texttt{ArmTimingSimpleCPU} (sin segmentaci\'on, $1$ acceso por instrucci\'on), \texttt{ArmMinorCPU} (pipeline en orden de $4$ etapas) y \texttt{ArmO3CPU} (pipeline superescalar fuera de orden) \cite{binkert2011gem5,curso:gem5_manual}.
-
-\begin{figure}[!t]
-  \centering
-  \includeexpfig{e1_ipc_cpi.pdf}{bash scripts/run\_e1.sh}
-  \caption{Comparaci\'on de IPC, CPI y ciclos simulados en la ROI para \texttt{TimingSimpleCPU}, \texttt{MinorCPU} y \texttt{O3CPU} con $N=64$ y $N=128$ (Experimento E1).}
-  \label{fig:e1}
-\end{figure}
-
-El tiempo medio de acceso a memoria (AMAT) gobernado por la jerarqu\'ia L1D/L2 viene dado por \cite{carter2002schaum,curso:cache_pres}:
-\begin{equation}
-  \text{AMAT} = t_{\text{hit,L1}} + \text{MR}_{\text{L1D}}\cdot\left(t_{\text{hit,L2}} + \text{MR}_{\text{L2}}\cdot t_{\text{pen,DRAM}}\right).
-  \label{eq:amat}
-\end{equation}
-Para $N=64$ ($3 \times 64^2 \times \SI{4}{B} = \SI{48}{kB}$) y $N=128$ ($3 \times 128^2 \times \SI{4}{B} = \SI{192}{kB}$), el conjunto de trabajo completo reside en la cach\'e L2 de \SI{256}{kB}, pero excede la capacidad de L1D (\SI{32}{kB}). Como muestra la Fig.~\ref{fig:e1}, \texttt{O3CPU} oculta la latencia de los fallos de L1D hacia L2 mediante ejecuci\'on fuera de orden y renombrado de registros, mientras que \texttt{MinorCPU} se detiene ante dependencias verdaderas de datos (\textit{read-after-write}, RAW) en la carga de $B[k][j]$ y $C[i][j]$.
-
-\section{E2: Arquitectura Superescalar y L\'imites del ILP}
-En E2 se barre el ancho del pipeline $W \in \{1, 2, 4, 8\}$ (escalando de forma sim\'etrica \texttt{fetchWidth}, \texttt{decodeWidth}, \texttt{renameWidth}, \texttt{dispatchWidth}, \texttt{issueWidth}, \texttt{wbWidth} y \texttt{commitWidth}) junto con la capacidad del ROB $\in \{32, 64, 192\}$ para $N=128$ \cite{smith1995superscalar,curso:ilp_lectura}.
-
-\begin{figure}[!t]
-  \centering
-  \includeexpfig{e2_superscalar.pdf}{bash scripts/run\_e2.sh}
-  \caption{Escalamiento del IPC frente al ancho de emisi\'on $W$ para $\text{ROB} \in \{32,64,192\}$ y fracci\'on de ciclos de bloqueo por estructura en \texttt{O3CPU} (Experimento E2, $N=128$).}
-  \label{fig:e2}
-\end{figure}
-
-La Fig.~\ref{fig:e2} permite identificar el cambio de r\'egimen en los cuellos de botella microarquitect\'onicos:
-\begin{itemize}
-  \item Con $\text{ROB}=32$, ampliar el ancho de emisi\'on de $W=2$ a $W=8$ produce rendimientos marginales nulos porque el ROB se llena (\texttt{ROBFullEvents}) antes de poder descubrir suficientes instrucciones independientes a trav\'es de iteraciones del bucle \texttt{j}.
-  \item Al ampliar el ROB a $192$ entradas, el l\'imite se desplaza desde el ROB hacia la cola de instrucciones (\texttt{IQFullEvents}) y las colas de carga/almacenamiento (\texttt{LQFullEvents}/\texttt{SQFullEvents}), dado que el bucle interno de GEMM en orden \texttt{ikj} ejecuta dos cargas (\texttt{B[k][j]}, \texttt{C[i][j]}) y un almacenamiento (\texttt{C[i][j]}) por cada operaci\'on FMA.
-\end{itemize}
-
-\section{E3: Extensiones Vectoriales Escalables (ARMv8-A SVE)}
-El Experimento~E3 compara el kernel escalar contra \texttt{gemm\_sve} barriendo el multiplicador de longitud vectorial \texttt{sve\_vl\_se} $\in \{1, 2, 4, 8\}$, equivalente a $\text{VL} \in \{128, 256, 512, 1024\}\text{ bits}$ ($4, 8, 16$ y $32$ elementos \texttt{float} por vector) sobre un n\'ucleo \texttt{O3CPU}.
-
-\begin{figure}[!t]
-  \centering
-  \includeexpfig{e3_sve.pdf}{bash scripts/run\_e3.sh}
-  \caption{Aceleraci\'on (\textit{speedup}) y reducci\'on del conteo din\'amico de instrucciones en la ROI en funci\'on de la longitud vectorial $\text{VL}$ (Experimento E3).}
-  \label{fig:e3}
-\end{figure}
-
-Cada duplicaci\'on de $\text{VL}$ reduce a la mitad el n\'umero de iteraciones del bucle interno \texttt{j} y, por ende, el conteo de instrucciones retiradas (\texttt{simInsts}) en la ROI. Sin embargo, como ilustra la Fig.~\ref{fig:e3}, el \textit{speedup} en ciclos crece de forma sublineal para $\text{VL} \ge \SI{512}{bits}$: una l\'inea de cach\'e de \SI{64}{B} equivale exactamente a $\SI{512}{bits}$, por lo que un vector de $\SI{1024}{bits}$ abarca dos l\'ineas de cach\'e consecutivas por instrucci\'on \texttt{ld1w}/\texttt{st1w}, saturando el ancho de banda de los puertos de L1D.
-
-\section{E4: Escalabilidad Multiprocesador y Ley de Amdahl}
-En E4 se eval\'ua \texttt{gemm\_omp} para $N \in \{64, 128\}$ variando el n\'umero de n\'ucleos \texttt{O3CPU} de ancho $W=2$ en $P \in \{1, 2, 4, 8\}$. De acuerdo con la ley de Amdahl \cite{hill2008amdahl,curso:mp_lectura}, la aceleraci\'on $S(P) = T(1)/T(P)$ y la eficiencia $E(P) = S(P)/P$ est\'an acotadas por la fracci\'on efectiva serializable y de sincronizaci\'on $f_s$:
-\begin{equation}
-  S(P) = \frac{1}{f_s + \dfrac{1 - f_s}{P}}
-  \quad\Longrightarrow\quad
-  f_s = \frac{\dfrac{1}{S(P)} - \dfrac{1}{P}}{1 - \dfrac{1}{P}}.
-  \label{eq:amdahl}
-\end{equation}
-
-\begin{figure}[!t]
-  \centering
-  \includeexpfig{e4_multiprocessor.pdf}{bash scripts/run\_e4.sh}
-  \caption{Curva de aceleraci\'on $S(P)$ frente al escalamiento ideal, eficiencia paralela $E(P)$ y ajuste de la ley de Amdahl para $1, 2, 4$ y $8$ n\'ucleos O3 de ancho $2$ (Experimento E4).}
-  \label{fig:e4}
-\end{figure}
-
-Dado que las tres barreras POSIX en \texttt{gemm\_omp.c} confinan la creaci\'on de hilos fuera de la ROI, la fracci\'on $f_s$ estimada mediante \eqref{eq:amdahl} en la Fig.~\ref{fig:e4} captura exclusivamente la sincronizaci\'on de salida en la barrera~3, el desbalance de carga residual cuando $N$ se reparte entre $P$ hilos y la contenci\'on por el bus compartido hacia L2 al leer la matriz $\mathbf{B}$ simult\'aneamente desde todos los n\'ucleos.
-
-\section{E5: Coherencia de Cach\'e Ruby y Falso Compartido}
-En E5 se activa el subsistema de memoria detallada Ruby (\texttt{--ruby}) para comparar dos protocolos SLICC estructuralmente distintos \cite{nagarajan2020primer,curso:mp_pres}:
-\begin{itemize}
-  \item \textbf{\texttt{MESI\_Two\_Level}:} protocolo de cuatro estados (\textit{Modified}, \textit{Exclusive}, \textit{Shared}, \textit{Invalid}) donde cualquier lectura de otro n\'ucleo sobre un bloque en estado \texttt{M} obliga a escribir el bloque de vuelta a la jerarqu\'ia inferior antes de compartirlo en estado \texttt{S}.
-  \item \textbf{\texttt{MOESI\_CMP\_directory}:} protocolo basado en directorio que incorpora el estado \textbf{\textit{Owned} (\texttt{O})}, permitiendo que el n\'ucleo propietario transfiera directamente el bloque modificado (\textit{dirty sharing}) a otros solicitantes sin actualizar inmediatamente la memoria principal.
-\end{itemize}
-
-\begin{figure}[!t]
-  \centering
-  \includeexpfig{e5_coherence.pdf}{bash scripts/run\_e5.sh}
-  \caption{Comparaci\'on de ciclos de ejecuci\'on y tr\'afico de coherencia en Ruby entre \texttt{MESI\_Two\_Level} y \texttt{MOESI\_CMP\_directory} con y sin relleno a \SI{64}{B} para $2, 4$ y $8$ n\'ucleos (Experimento E5).}
-  \label{fig:e5}
-\end{figure}
-
-En el escenario sin relleno (\texttt{nopad}), los $P$ contadores de \SI{8}{B} residen en la misma l\'inea de \SI{64}{B}, provocando un efecto \textit{ping-pong} continuo de invalidaciones ($\text{M} \leftrightarrow \text{I}$ o $\text{O} \leftrightarrow \text{I}$) con cada incremento. Al alinear cada contador a \SI{64}{B} (\texttt{pad}), cada n\'ucleo retiene su l\'inea en estado \texttt{M} durante las $10^5$ iteraciones, colapsando las invalidaciones y reduciendo el tiempo de ejecuci\'on en varios \'ordenes de magnitud (Fig.~\ref{fig:e5}). En \texttt{gemm\_omp} ($N=128$), dado que la partici\'on por filas asigna al menos $128/8 = 16$ filas completas ($\SI{8192}{B} = 128$ l\'ineas de cach\'e) a cada hilo, no existe falso compartido en los bordes de $\mathbf{C}$.
-
-\section{E6: Exploraci\'on Bajo Presupuesto \texorpdfstring{($\text{Costo} \le 32$)}{(Costo <= 32)}, Frontera de Pareto y Sensibilidad}
-Integrando los hallazgos de E2--E5, se seleccionaron diez arquitecturas candidatas ($\text{C1}$--$\text{C10}$, Tabla~\ref{tab:candidatas_e6}) que satisfacen la restricci\'on presupuestaria \eqref{eq:costo} ($\text{Costo} \le 32$) y cubren los extremos del espacio de dise\~no: un n\'ucleo ancho con vector m\'aximo ($\text{C4}$), dos n\'ucleos balanceados ($\text{C5}$), cuatro n\'ucleos con SVE de $\SI{256}{bits}$--$\SI{512}{bits}$ ($\text{C6}, \text{C7}, \text{C9}$) y ocho n\'ucleos con SVE de $\SI{256}{bits}$ ($\text{C10}$).
+\section{Metodología}
+\subsection{Sistema simulado}
+Se usa la imagen \texttt{\nolinkurl{ghcr.io/gem5/devcontainer:v26-0}}, que trae el binario \texttt{gem5} compilado para todas las ISA y el compilador cruzado \texttt{aarch64-linux-gnu-gcc}, con el guion \texttt{\nolinkurl{configs/deprecated/example/se.py}} \cite{binkert2011gem5,curso:gem5_manual}. Todas las corridas comparten la configuración base de la Tabla~\ref{tab:sistema}; cada experimento cambia solo su variable. Los parámetros que no se fijan (colas de emisión, de cargas y de almacenamientos) conservan el valor por defecto de gem5, y el valor efectivo de cada corrida queda en su \texttt{config.ini}.
 
 \begin{table}[!t]
 \centering
-\caption{Arquitecturas Candidatas Evaluadas en el Experimento E6 bajo el Presupuesto $\text{Costo} \le 32$}
-\label{tab:candidatas_e6}
-\scriptsize
-\setlength{\tabcolsep}{2.2pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}lcccccc@{}}
+\caption{Configuración base común a todas las corridas}
+\label{tab:sistema}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
 \toprule
-\textbf{ID} & \textbf{N\'uc.} & \textbf{$W$} & \textbf{ROB} & \textbf{VL (bits)} & \textbf{Costo} & \textbf{Rol en la exploraci\'on} \\
+Elemento & Valor \\
 \midrule
-C1 & 1 & 2 & 64  & Esc.\ (128) & 2.0  & Referencia m\'inima \\
-C2 & 1 & 4 & 192 & 512         & 6.0  & 1 n\'ucleo + SVE medio \\
-C3 & 1 & 4 & 192 & 1024        & 10.0 & 1 n\'ucleo + SVE m\'aximo \\
-C4 & 1 & 8 & 192 & 1024        & 12.0 & 1 n\'ucleo al tope ILP+DLP \\
-C5 & 2 & 4 & 192 & 512         & 12.0 & 2 n\'ucleos balanceados \\
-C6 & 4 & 2 & 64  & 256         & 12.0 & \textbf{Alta eficiencia / costo} \\
-C7 & 4 & 4 & 192 & 512         & 24.0 & 4 n\'ucleos fuertes + SVE 512 \\
-C8 & 4 & 2 & 64  & 512         & 20.0 & 4 n\'ucleos angostos + SVE 512 \\
-C9 & 4 & 4 & 192 & 256         & 16.0 & 4 n\'ucleos anchos + SVE 256 \\
-C10 & 8 & 2 & 64 & 256         & 24.0 & \textbf{M\'aximo TLP dentro de 32} \\
+Reloj del sistema y de la CPU & \SI{2}{GHz} \\
+L1I y L1D (privadas por núcleo) & \SI{32}{kB} cada una \\
+L2 (compartida) & \SI{256}{kB} \\
+Línea de caché & \SI{64}{B} \\
+Anchos de O3 (E2, E4--E6) & los ocho anchos de etapa iguales a $W$ \\
+Longitud vectorial (E3, E6) & \texttt{sve\_vl\_se} $=\text{VL}/128$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\subsection{Programas y región de interés}
+Los cuatro programas comparten \texttt{src/common.h}: reserva alineada a \SI{64}{B}, inicialización determinista con un generador congruencial lineal y las macros de la región de interés (ROI). Se compilan de forma estática (\texttt{-static -no-pie}), como exige el modo SE.
+\begin{itemize}
+  \item \texttt{gemm\_scalar}: orden de bucles \texttt{ikj}, con $j$ en el bucle interno. Las tres matrices se recorren por filas con zancada unitaria, lo que aprovecha la localidad espacial de cada línea \cite{goto2008anatomy}. Se compila con \texttt{-O3} y con la vectorización automática de GCC desactivada, para que el compilador no introduzca instrucciones SIMD.
+  \item \texttt{gemm\_sve}: el mismo bucle escrito con intrínsecos ACLE, que no dependen de la longitud vectorial. El predicado \texttt{svwhilelt\_b32} activa solo los carriles válidos y \texttt{svmla\_f32\_x} acumula; el mismo binario funciona con cualquier VL \cite{stephens2017arm}.
+  \item \texttt{gemm\_omp}: reparte bloques contiguos de filas de $\mathbf{C}$ entre hilos POSIX, uno por núcleo simulado; con \texttt{-DUSE\_SVE} usa el núcleo vectorial (E6).
+  \item \texttt{false\_sharing}: $P$ hilos incrementan su propio contador \texttt{volatile} de \SI{8}{B}. En \texttt{nopad} los contadores son contiguos y comparten una línea de \SI{64}{B}; en \texttt{pad} cada uno ocupa su propia línea.
+\end{itemize}
+
+La inicialización, la verificación numérica y toda salida a consola quedan fuera de la ROI. En los programas con hilos, estos se crean antes de la ROI y esperan en una barrera; luego el hilo~0 llama a \texttt{m5\_reset\_stats(0,0)}, una segunda barrera libera el cálculo y, tras una tercera barrera de salida, el hilo~0 llama a \texttt{m5\_dump\_stats(0,0)}. Así la creación de hilos no entra en la medición, pero la espera de sincronización sí, porque es parte del costo real del paralelismo. \texttt{scripts/parse\_stats.py} toma solo el primer bloque de \texttt{stats.txt}, que es la ROI, y avisa si el archivo no tiene los dos bloques esperados.
+
+La validación en nativo (\texttt{make check}, $N=16$) da la misma suma de verificación, $-13.939576$, en la versión escalar y en la de hilos con 1 y 4 hilos, con un error máximo de \num{4.501e-7} frente a una referencia en \texttt{double}; \texttt{false\_sharing} suma exactamente $P$ veces el número de iteraciones con y sin relleno. La versión SVE solo puede validarse dentro de gem5, con la misma verificación.
+
+\subsection{Reproducibilidad}
+Cada experimento se regenera con un solo comando, \texttt{bash scripts/run\_eX.sh}, que lanza las corridas que falten (cada una en su carpeta de \texttt{\nolinkurl{results/eX/}}), resume las métricas en \texttt{\nolinkurl{results/eX/eX_summary.csv}}, dibuja las figuras en \texttt{\nolinkurl{report/figures/}} y genera las tablas en \texttt{\nolinkurl{report/tables/}}. Ningún número de simulación de este informe se escribe a mano.
+
+\section{E1: línea base de un núcleo}
+Se ejecuta \texttt{gemm\_scalar} con $N\in\{64,128\}$ en tres modelos de CPU: \texttt{TimingSimpleCPU}, que no está segmentado y se detiene en cada acceso a memoria hasta recibir la respuesta; \texttt{MinorCPU}, con un pipeline en orden de cuatro etapas; y \texttt{O3CPU}, superescalar fuera de orden con renombrado de registros.
+
+\textbf{Hipótesis H1.} El IPC crece de TimingSimple a Minor y de Minor a O3. Las iteraciones del bucle interno son independientes entre sí: cada una lee $B[k][j]$ y $C[i][j]$ y escribe $C[i][j]$ con un $j$ distinto. Un núcleo en orden se detiene en la primera instrucción que depende de una carga pendiente, mientras que uno fuera de orden emite primero las instrucciones de las iteraciones siguientes, cuyos operandos ya están listos \cite[p.~9]{curso:ilp_lectura}, y el renombrado elimina las dependencias de nombre entre iteraciones \cite[p.~12]{curso:ilp_lectura}.
+
+\textbf{Hipótesis H2.} La tasa de fallos de L1D sube de $N=64$ a $N=128$ por capacidad \cite[p.~10]{curso:cache_pres}. Con $N=64$, la matriz $\mathbf{B}$, que se recorre completa por cada fila de $\mathbf{C}$, ocupa \SI{16}{kB} y cabe en L1D; con $N=128$ ocupa \SI{64}{kB} y no cabe. Las tres matrices de $N=128$ (\SI{192}{kB}) sí caben en L2, así que los fallos de L2 deberían ser casi todos obligatorios. El efecto sobre el tiempo se resume con el tiempo medio de acceso \cite{hennessy2017computer}:
+\begin{equation}
+  \text{AMAT} = t_{\text{L1}} + m_{\text{L1}}\left(t_{\text{L2}} + m_{\text{L2}}\, t_{\text{mem}}\right).
+  \label{eq:amat}
+\end{equation}
+
+\begin{table}[!t]
+\centering
+\caption{E1: ciclos, IPC, CPI y tasas de fallo en la ROI}
+\label{tab:e1}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\exptable{e1}
+\end{table}
+
 \begin{figure}[!t]
   \centering
-  \includeexpfig{e6_pareto.pdf}{bash scripts/run\_e6.sh}
-  \caption{Espacio costo--tiempo y frontera de Pareto para las diez configuraciones candidatas C1--C10 con $N=128$ (Experimento E6).}
+  \includeexpfig{e1_ipc_baseline.pdf}{bash scripts/run\_e1.sh}
+  \caption{E1: IPC de cada modelo de CPU con $N=64$ y $N=128$.}
+  \label{fig:e1}
+\end{figure}
+
+La Tabla~\ref{tab:e1} y la Fig.~\ref{fig:e1} contrastan H1 y H2. Si O3 supera a Minor por un factor menor que su ancho, la diferencia se explica por las dependencias verdaderas y los fallos de L1D que ni la ejecución fuera de orden alcanza a ocultar.
+
+\section{E2: límites del paralelismo entre instrucciones}
+Se barre $W\in\{1,2,4,8\}$ junto con el ROB $\in\{32,64,192\}$ en \texttt{O3CPU}, con $N\in\{64,128\}$ (24 corridas). Los ocho anchos de etapa (\texttt{fetch}, \texttt{decode}, \texttt{rename}, \texttt{dispatch}, \texttt{issue}, \texttt{wb}, \texttt{commit} y \texttt{squash}) se fijan en $W$; las colas IQ, LQ y SQ no cambian. La Tabla~\ref{tab:e2} cuenta, además del IPC, las veces que el renombrado se detuvo porque una estructura estaba llena, que es la evidencia directa del recurso que limita.
+
+\textbf{Hipótesis H3.} El IPC crece de $W=1$ a $W=2$ y se aplana entre $W=4$ y $W=8$. El material del curso lo anticipa: pasar de una a dos unidades de ejecución reduce mucho el tiempo, pero con cuatro u ocho las unidades extra pasan la mayor parte del tiempo inactivas, porque el ILP está limitado por las dependencias de datos, las de nombre, los saltos y la ventana de instrucciones que el procesador puede examinar \cite[p.~4--5]{curso:ilp_lectura}, \cite{smith1995superscalar}. En este bucle, cada iteración tiene dos cargas y un almacenamiento por cada multiplicación-suma, de modo que se espera que:
+\begin{itemize}
+  \item con ROB $=32$, la ventana se llene antes de exponer suficientes iteraciones independientes (eventos de ROB lleno);
+  \item con ROB $=192$, el límite pase a las colas de cargas y almacenamientos (LQ y SQ llenas) o a la cola de emisión, porque cerca de la mitad de las instrucciones del bucle son accesos a memoria;
+  \item los fallos de predicción sean pocos, porque el único salto relevante es el de cierre de un bucle con $N$ iteraciones.
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{E2: IPC y eventos de saturación con $N=128$ (ll.: veces que el renombrado se detuvo por la estructura llena; Pred.: fallos de predicción)}
+\label{tab:e2}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\exptable{e2}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includeexpfig{e2_superscalar_ipc.pdf}{bash scripts/run\_e2.sh}
+  \caption{E2: IPC frente al ancho de emisión $W$ para cada tamaño del ROB.}
+  \label{fig:e2}
+\end{figure}
+
+El punto donde la curva de la Fig.~\ref{fig:e2} se aplana, junto con el contador que crece en la Tabla~\ref{tab:e2} en ese punto, identifica el recurso que satura el IPC. Ese $W$ es el valor que no conviene superar en E6, porque cada unidad de ancho cuesta $0.5$ por núcleo.
+
+\section{E3: extensión vectorial escalable}
+Se compara \texttt{gemm\_scalar} con \texttt{gemm\_sve} en un núcleo O3 base, con $\text{VL}\in\{128,256,512,1024\}$ bits, es decir, 4, 8, 16 y 32 elementos \texttt{float} por registro, y $N\in\{64,128\}$. El \textit{speedup} se mide en ciclos frente a la versión escalar del mismo $N$.
+
+\textbf{Hipótesis H4.} Las instrucciones de la ROI bajan casi en proporción a VL, porque cada iteración del bucle vectorial procesa $\text{VL}/32$ elementos con el mismo número de instrucciones que una iteración escalar. Los ciclos, en cambio, bajan menos que las instrucciones: con $\text{VL}=512$ cada carga vectorial ocupa una línea de \SI{64}{B} completa y con $\text{VL}=1024$ ocupa dos, de modo que el límite pasa del número de instrucciones al ancho de banda de L1D. Además, con $N=64$ una fila tiene solo dos vectores de 1024 bits, y la sobrecarga fija del bucle se reparte entre muy pocas iteraciones. SVE es un caso de SIMD en la taxonomía de Flynn \cite[p.~2]{curso:ilp}; su diseño agnóstico a la longitud se describe en \cite{stephens2017arm}.
+
+\begin{table}[!t]
+\centering
+\caption{E3: instrucciones, ciclos y speedup de SVE frente al código escalar}
+\label{tab:e3}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\exptable{e3}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includeexpfig{e3_sve_speedup.pdf}{bash scripts/run\_e3.sh}
+  \caption{E3: \textit{speedup} de SVE en función de VL.}
+  \label{fig:e3}
+\end{figure}
+
+Si el \textit{speedup} de la Fig.~\ref{fig:e3} sigue de cerca la caída de instrucciones, el núcleo está limitado por la emisión; si se separa de ella a partir de 512 bits, como predice H4, el límite es la memoria, y en E6 un VL mayor que el ancho de línea no compensa su costo de $\text{VL}/128$ por núcleo.
+
+\section{E4: multiprocesador y ley de Amdahl}
+Se ejecuta \texttt{gemm\_omp} con $P\in\{1,2,4,8\}$ núcleos O3 de ancho 2 (ROB de 192) y caché clásica, con tantos hilos como núcleos y $N\in\{64,128\}$. El \textit{speedup} es $S(P)=t(1)/t(P)$, la eficiencia es $E(P)=S(P)/P$, y la fracción serial efectiva $f_s$ se despeja de la ley de Amdahl \cite{hill2008amdahl}:
+\begin{equation}
+  S(P) = \frac{1}{f_s + \dfrac{1-f_s}{P}}
+  \;\Longrightarrow\;
+  f_s = \frac{1/S(P) - 1/P}{1 - 1/P}.
+  \label{eq:amdahl}
+\end{equation}
+
+\textbf{Hipótesis H5.} El \textit{speedup} es casi lineal con pocos núcleos y se aleja del ideal con 8, y más con $N=64$ que con $N=128$. Las tres causas que da el curso para el \textit{speedup} sublineal son la comunicación entre procesadores, la sincronización y el desbalance de carga \cite[p.~2--3]{curso:mp_lectura}. Aquí la creación de hilos queda fuera de la ROI, de modo que $f_s$ mide la barrera de salida, el desbalance (que es nulo, porque $P$ divide a $N$) y la contención en la L2 compartida, a la que todos los núcleos piden la misma matriz $\mathbf{B}$. Con $N=64$ y $P=8$ cada hilo calcula solo 8 filas, y el costo fijo de la barrera pesa más frente al cálculo. Por otro lado, puede aparecer \textit{speedup} superlineal si la porción de cada hilo cabe en su L1D privada y la del programa con un solo núcleo no \cite[p.~4]{curso:mp_lectura}; las tasas de fallo de la Tabla~\ref{tab:e4} lo permiten comprobar.
+
+\begin{table}[!t]
+\centering
+\caption{E4: tiempo de la ROI, speedup, eficiencia, fracción serial de Amdahl y fallos de L2}
+\label{tab:e4}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\exptable{e4}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includeexpfig{e4_multicore_speedup.pdf}{bash scripts/run\_e4.sh}
+  \caption{E4: \textit{speedup} medido frente al ideal lineal.}
+  \label{fig:e4}
+\end{figure}
+
+Un $f_s$ que crece con $P$ indica que la fracción ``serial'' no es una constante del programa sino un costo de comunicación que aumenta con el número de núcleos, algo que la ley de Amdahl en su forma simple no modela y que E6 debe tener en cuenta al comparar 4 contra 8 núcleos.
+
+\section{E5: coherencia de caché y falso compartido}
+Se usa el sistema de memoria Ruby con dos protocolos \cite{nagarajan2020primer}. En \texttt{MESI\_Two\_Level}, las L1 privadas y la L2 compartida siguen el protocolo de cuatro estados basado en invalidación \cite[p.~8]{curso:mp_pres}: si una caché tiene la línea modificada y otro núcleo la lee, el dato se escribe primero en el nivel inferior y después se comparte. \texttt{MOESI\_CMP\_directory} agrega el estado \textit{Owned}: la caché que tiene la línea modificada se la entrega directamente al solicitante, pasa de M a O y sigue siendo responsable de escribirla de vuelta más tarde, lo que ahorra el viaje a memoria \cite[p.~13]{curso:mp_pres}.
+
+El barrido A ejecuta \texttt{false\_sharing} con \num{50000} incrementos por hilo, con y sin relleno, en 2, 4 y 8 núcleos \texttt{TimingSimpleCPU}. El barrido B repite \texttt{gemm\_omp} de E4 bajo Ruby con ambos protocolos. Como gem5 se usa precompilado, cada protocolo se selecciona con su propio binario si el \texttt{gem5} unificado no permite elegirlo al ejecutar (\texttt{GEM5\_MESI} y \texttt{GEM5\_MOESI} en \texttt{scripts/run\_e5.sh}); el protocolo de cada corrida se confirma en su \texttt{config.ini}.
+
+\textbf{Hipótesis H6.} En \texttt{nopad}, cada incremento lee y escribe una línea que otros núcleos también escriben: cada escritura invalida las copias de los demás y la línea viaja de una caché a otra en cada iteración. El número de invalidaciones y de mensajes debería crecer con $P$ y el tiempo empeorar en lugar de mejorar. En \texttt{pad}, cada núcleo conserva su línea en estado M durante todo el bucle y el tráfico de coherencia casi desaparece. En el laboratorio~12 del curso, en una máquina x86 real, el mismo efecto con incrementos atómicos hizo al programa paralelo 2.4 veces más lento que el secuencial \cite[§5.4]{curso:mp_lab}. Como cada incremento empieza con una lectura de una línea que otro núcleo modificó, MOESI debería reducir la latencia media de esos fallos al servirlos desde la caché propietaria, pero no el número de invalidaciones, que lo impone la escritura. En GEMM, en cambio, los hilos escriben filas disjuntas de $\mathbf{C}$: con $N=128$ y 8 hilos cada uno escribe 16 filas de \SI{512}{B}, alineadas a línea, y $\mathbf{A}$ y $\mathbf{B}$ solo se leen. No hay falso compartido y la diferencia entre protocolos debería ser pequeña.
+
+\begin{table}[!t]
+\centering
+\caption{E5: falso compartido (FS) y GEMM con $N=128$ bajo Ruby (Inval.: invalidaciones; Lat.: latencia media de fallo en ciclos)}
+\label{tab:e5}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\exptable{e5}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includeexpfig{e5_coherence_false_sharing.pdf}{bash scripts/run\_e5.sh}
+  \caption{E5: tiempo de \texttt{false\_sharing} con y sin relleno para cada protocolo y número de núcleos.}
+  \label{fig:e5}
+\end{figure}
+
+El cociente entre los tiempos de \texttt{nopad} y \texttt{pad} de la Tabla~\ref{tab:e5} es el costo del falso compartido, y la diferencia entre protocolos en el barrido B indica si conviene elegir uno u otro para GEMM.
+
+\section{E6: exploración bajo presupuesto y propuesta}
+Las diez candidatas de la Tabla~\ref{tab:cand} cumplen \eqref{eq:costo}; \texttt{\nolinkurl{scripts/run_e6.sh}} recalcula el costo de cada una y se detiene si alguna lo excede. Todas ejecutan \texttt{gemm\_omp} con el núcleo SVE ($N=128$, ROB de 192, caché clásica) y cubren los extremos del espacio: un solo núcleo máximo (C1), pocos núcleos muy anchos (C2), el equilibrio de 4 núcleos (C3--C5) y muchos núcleos pequeños (C6--C10).
+
+\begin{table}[!t]
+\centering
+\caption{Candidatas de E6 y su costo según \eqref{eq:costo}}
+\label{tab:cand}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+ID & $P$ & $W$ & VL & Costo & Pregunta que responde \\
+\midrule
+C1  & 1 & 8 & 1024 & 12 & ¿Basta un solo núcleo máximo? \\
+C2  & 2 & 8 & 1024 & 24 & Pocos núcleos muy anchos \\
+C3  & 4 & 4 & 256  & 16 & Equilibrio con presupuesto 16 \\
+C4  & 4 & 4 & 512  & 24 & VL igual a una línea de caché \\
+C5  & 4 & 8 & 512  & 32 & ¿Aporta $W=8$ junto a SVE? \\
+C6  & 8 & 1 & 128  & 12 & Muchos núcleos mínimos \\
+C7  & 8 & 1 & 256  & 20 & Ancho cambiado por vector \\
+C8  & 8 & 2 & 128  & 16 & Muchos núcleos simples, presupuesto 16 \\
+C9  & 8 & 2 & 256  & 24 & Muchos núcleos con vector doble \\
+C10 & 8 & 4 & 256  & 32 & Tope del presupuesto \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Criterio de decisión.} Se recomienda la candidata de menor tiempo; si dos difieren en menos de \SI{5}{\percent}, la de menor costo. El rendimiento por costo, $1/(t\cdot\text{Costo})$, identifica además la opción más eficiente, y la frontera de Pareto en el plano costo--tiempo separa las candidatas que vale la pena considerar de las dominadas. La Tabla~\ref{tab:e6} marca con $\star$ las candidatas de la frontera; las calcula \texttt{make\_tables.py} a partir de los datos.
+
+\textbf{Hipótesis H7.} Si se confirman H3--H5, la mejor candidata no está en los extremos: un ancho mayor que 4 no se aprovecha (H3), un VL mayor que 512 queda limitado por la memoria (H4) y la eficiencia cae con 8 núcleos (H5). Eso favorece configuraciones de 4 núcleos con $W=4$ y VL de 256 o 512 bits (C3, C4), o de 8 núcleos angostos con vector (C9). C1 y C2 gastan la mayor parte de su costo en ancho y vector que, según H3 y H4, no se aprovechan.
+
+\begin{table}[!t]
+\centering
+\caption{E6: tabla final con $N=128$ y sensibilidad con $N=256$ ($\star$: frontera de Pareto; rendimiento/costo en $1/(\text{s}\cdot\text{costo})$)}
+\label{tab:e6}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\exptable{e6}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includeexpfig{e6_pareto_cost_time.pdf}{bash scripts/run\_e6.sh}
+  \caption{E6: tiempo de la ROI frente al costo y frontera de Pareto ($N=128$).}
   \label{fig:e6}
 \end{figure}
 
-\subsection{An\'alisis de Sensibilidad: Presupuesto Reducido \texorpdfstring{($\text{Costo} \le 16$)}{(Costo <= 16)} y Tama\~no de Matriz \texorpdfstring{($N=256$ y $N=1024$)}{(N=256 y N=1024)}}
-\begin{enumerate}
-  \item \textbf{Reducci\'on del presupuesto a $\text{Costo} \le 16$:} Bajo esta restricci\'on quedan descartadas C7 ($\text{Costo}=24$), C8 ($\text{Costo}=20$) y C10 ($\text{Costo}=24$), compitiendo directamente C4 ($1\times W8\times \text{VL}1024$, costo $12$), C5 ($2\times W4\times \text{VL}512$, costo $12$), C6 ($4\times W2\times \text{VL}256$, costo $12$) y C9 ($4\times W4\times \text{VL}256$, costo $16$). Como predice el modelo multicore de Hill y Marty \cite{hill2008amdahl}, combinar paralelismo moderado entre n\'ucleos ($P=4$) con vectorizaci\'on de $\SI{256}{bits}$--$\SI{512}{bits}$ evita la regi\'on de rendimientos decrecientes del ancho superescalar ($W=8$).
-  \item \textbf{Escalamiento de $N=128$ a $N=256$ y extrapolaci\'on a $N=1024$:} Mientras que para $N=128$ las tres matrices ocupan $3 \times 128^2 \times \SI{4}{B} = \SI{192}{kB}$ y caben holgadamente en la cach\'e L2 de \SI{256}{kB}, al pasar a $N=256$ la huella sube a $\SI{768}{kB}$ ($3\times$ la capacidad de L2) y en $N=1024$ alcanza $\SI{12}{MB}$ ($48\times$ la capacidad de L2). En ese r\'egimen limitado por ancho de banda de DRAM (\textit{memory-bound}), incrementar $W$ o $\text{VL}$ sin aplicar bloqueo de cach\'e (\textit{loop tiling}) \cite{goto2008anatomy,curso:cache_pres} eleva la tasa de fallos en L2 y desplaza el cuello de botella hacia el bus de memoria.
-\end{enumerate}
+\subsection{Análisis de sensibilidad}
+\textbf{Presupuesto de 16.} Quedan C1 (12), C3 (16), C6 (12) y C8 (16), todas ya medidas, así que la recomendación con este presupuesto sale de la misma Tabla~\ref{tab:e6} sin corridas adicionales. Se compara así un núcleo máximo (C1), cuatro núcleos equilibrados (C3) y ocho núcleos simples con y sin ancho (C6 y C8).
 
-\section{Conclusiones y Enlace al Video}
+\textbf{Tamaño de la matriz.} Con $N=128$ las tres matrices ocupan \SI{192}{kB} y caben en la L2 de \SI{256}{kB}. Con $N=256$ ocupan \SI{768}{kB}, tres veces la L2, y con $N=1024$ ocupan \SI{12}{MB}, 48 veces la L2. No se simula $N=1024$, que requiere $512$ veces más multiplicaciones que $N=128$; en su lugar se repiten C4 y C9 con $N=256$, donde las matrices ya no caben en L2. Si su tiempo crece más que el factor 8 de las operaciones, el sistema pasó a estar limitado por la memoria: ahí más ancho o más VL dejan de ayudar, más núcleos compiten por el mismo ancho de banda, y la solución es reorganizar el cálculo en bloques que quepan en caché \cite{goto2008anatomy} \cite[p.~10]{curso:cache_pres}.
+
+\section{Conclusiones}
 \begin{enumerate}
-  \item La ejecuci\'on fuera de orden (\texttt{O3CPU}) e intr\'insecos SVE agn\'osticos al ancho ($\text{VL} \in [128,1024]\text{ bits}$) proporcionan ganancias sustanciales sobre el c\'odigo escalar en orden, pero el ancho superescalar se satura en $W=4$ por presi\'on en las colas IQ/LSQ y el beneficio de SVE se modera a partir de $\text{VL}=\SI{512}{bits}$ al igualar el ancho de l\'inea de cach\'e (\SI{64}{B}).
-  \item El aislamiento de la creaci\'on de hilos fuera de la ROI mediante barreras POSIX y la alineaci\'on de estructuras compartidas a \SI{64}{B} resultan indispensables para escalar hasta $8$ n\'ucleos sin tr\'afico patol\'ogico de invalidaciones en protocolos MESI/MOESI.
-  \item \textbf{Enlace al video de conclusiones (YouTube no listado, 12--15 min):} \textit{[Pendiente de inserci\'on tras la grabaci\'on grupal en la Semana~4]}.
+  \item La metodología aísla la ROI en los cuatro programas: la creación de hilos, la inicialización y la verificación quedan fuera, la sincronización de salida queda dentro y el analizador rechaza archivos sin los dos bloques esperados. La corrección numérica está validada en nativo.
+  \item El modelo de costo castiga por igual cada unidad de ancho y de vector en cada núcleo. Por eso las hipótesis H3 y H4 son decisivas: si el IPC se satura en $W=4$ y SVE en $\text{VL}=512$, el presupuesto rinde más repartido en núcleos de tamaño medio que concentrado en uno solo.
+  \item El falso compartido es un costo de comunicación que el programador no escribe y que ningún protocolo elimina: MOESI puede acortar cada fallo, pero solo separar los datos en líneas distintas elimina las invalidaciones.
+  \item La recomendación final y su sensibilidad se leen de la Tabla~\ref{tab:e6} con el criterio de la sección anterior, una vez completadas las corridas.
+  \item \textbf{Video de conclusiones} (YouTube, no listado, 12--15 min): \textit{enlace pendiente}.
 \end{enumerate}
 
 \bibliographystyle{IEEEtran}

@@ -29,3 +29,4 @@ done
 wait_all
 python3 "$ROOT_DIR/scripts/parse_stats.py" --exp e1
 python3 "$ROOT_DIR/scripts/plot_results.py" --exp e1
+python3 "$ROOT_DIR/scripts/make_tables.py" --exp e1
