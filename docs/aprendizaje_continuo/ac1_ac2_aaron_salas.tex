@@ -1,0 +1,182 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=1.30cm,top=1.15cm,bottom=1.20cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{headblue}{RGB}{24,58,108}
+\definecolor{rowgray}{RGB}{246,248,251}
+\definecolor{gapbg}{RGB}{255,246,232}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{plain}
+
+\begin{document}
+
+% ============================================================================
+% ENCABEZADO COMPACTO
+% ============================================================================
+{\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+{\normalsize\textbf{\color{headblue}Plan de Aprendizaje Individual (AC1) y Ficha de Vigilancia Tecnol\'ogica (AC2)}} &
+\textbf{EL4314 $\cdot$ II Semestre 2026} \\
+\textbf{Estudiante:} Aar\'on David Salas Alvarado \quad ($\text{Carn\'e: } 2022437501 \cdot \texttt{aasalas@estudiantec.cr}$) &
+\textbf{Proyecto 2:} GEMM en \texttt{gem5} \\
+\textbf{Grupo:} Aar\'on Salas, Franco Rom\'an Vargas y Jes\'us Sol\'is \quad (\texttt{github.com/aasalas/p2-arqui-gem5}) &
+\textbf{Atributo:} Aprendizaje Continuo (AC1--AC2)
+\end{tabularx}
+}
+\vspace{1pt}
+{\color{headblue}\rule{\textwidth}{0.8pt}}
+
+% ============================================================================
+% SECCION 1: AC1 - MATRIZ DE COMPETENCIAS (12 COMPETENCIAS, ESCALA 0-3)
+% ============================================================================
+\vspace{-4pt}
+\subsection*{\small\color{headblue}1. Diagn\'ostico Inicial de Competencias (AC1)}
+\vspace{-4pt}
+{\footnotesize
+Escala de autoevaluaci\'on al inicio del proyecto: \textbf{0} = sin contacto previo; \textbf{1} = noci\'on conceptual sin pr\'actica verificada en la herramienta del proyecto; \textbf{2} = aplicaci\'on guiada en laboratorios o cursos previos; \textbf{3} = dominio aut\'onomo demostrado en proyectos anteriores. Las filas resaltadas identifican las \textbf{tres brechas prioritarias} seleccionadas para cerrar durante el proyecto.
+}
+
+\vspace{1pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{4.55cm} C{0.80cm} Y@{}}
+\toprule
+\textbf{\#} & \textbf{Competencia t\'ecnica / transversal} & \textbf{Nivel} & \textbf{Justificaci\'on con evidencia concreta verificable al inicio del proyecto} \\
+\midrule
+C1 & Programaci\'on en C11, punteros y reserva alineada a l\'inea de cach\'e & \textbf{3} & Implementaci\'on previa de estructuras alineadas (\texttt{posix\_memalign} a \texttt{64 B}) y verificaci\'on num\'erica contra referencia en doble precisi\'on en el Proyecto~1 (\texttt{p1-arqui-juaa}) y en \texttt{src/common.h}. \\
+\rowcolor{rowgray}
+C2 & Vectorizaci\'on SIMD de ancho fijo (x86-64 SSE / AVX2) & \textbf{3} & Desarrollo y validaci\'on de kernels SIMD en ensamblador NASM x86-64 con registros \texttt{ymm} de 256 bits en el Proyecto~1 de EL4314, midiendo aceleraci\'on frente a c\'odigo escalar. \\
+C3 & Control de versiones colaborativo (Git Flow y \emph{Conventional Commits}) & \textbf{3} & Uso sostenido de ramas tem\'aticas (\texttt{feat/}, \texttt{fix/}, \texttt{docs/}) desde \texttt{develop}, commits at\'omicos e integraci\'on con \texttt{git merge --no-ff} en \texttt{PySESM} y proyectos del semestre. \\
+\rowcolor{rowgray}
+C4 & Automatizaci\'on y an\'alisis reproducible (Bash, Python, \texttt{matplotlib}) & \textbf{3} & Construcci\'on de pipelines automatizados de ejecuci\'on, extracci\'on a CSV y generaci\'on de gr\'aficas vectoriales IEEE de 8\,pt sin intervenci\'on manual (\texttt{scripts/parse\_stats.py}, \texttt{plot\_results.py}). \\
+C5 & Redacci\'on t\'ecnica en \LaTeX{} bajo formato IEEE (\texttt{IEEEtran}, BibTeX) & \textbf{3} & Elaboraci\'on y compilaci\'on local (\texttt{pdflatex}/\texttt{bibtex}) de informes de dos columnas sin desbordes tipogr\'aficos en Control Autom\'atico, Taller de Comunicaciones y Proyecto~1 de EL4314. \\
+\rowcolor{rowgray}
+C6 & Pipeline superescalar fuera de orden (\texttt{O3}) y l\'imites de ILP & \textbf{2} & Resoluci\'on de problemas de renombrado, ROB, ventana de instrucciones y predicci\'on de saltos en las Semanas~8--10 de EL4314 (Cap.~7 de Carter); faltaba parametrizar \texttt{O3CPU} en \texttt{gem5}. \\
+C7 & Jerarqu\'ia de cach\'e, localidad espacial (\texttt{ikj} vs.\ \texttt{ijk}) y AMAT & \textbf{2} & Estudio te\'orico-pr\'actico en Semanas~3--5 de EL4314 y laboratorio de Semana~6 con \texttt{matmul.c}, analizando tasas de fallo L1D/L2 y recorrido por filas en memoria. \\
+\rowcolor{rowgray}
+C8 & Programaci\'on multihilo en memoria compartida (\texttt{pthreads}) y ley de Amdahl & \textbf{2} & Ejercicios del Laboratorio~12 de EL4314 (NASM/\texttt{pthreads}) y c\'alculo de \emph{speedup}, eficiencia y fracci\'on serial en las Semanas~12--13; no hab\'ia aislado creaci\'on de hilos fuera de la ROI de \texttt{gem5}. \\
+C9 & Ejecuci\'on b\'asica de \texttt{gem5} en modo SE y lectura de \texttt{stats.txt} & \textbf{2} & Ejecuci\'on guiada de un n\'ucleo en la pr\'actica de cach\'e de Semana~6; sin embargo, no hab\'ia configurado barridos multipar\'ametro en ARMv8 ni filtrado m\'ultiples bloques de estad\'isticas. \\
+\rowcolor{gapbg}
+\textbf{C10} & \textbf{Programaci\'on vectorial agn\'ostica al ancho (ARMv8-A SVE con ACLE)} & \textbf{1} & \textbf{[Brecha B1]} Dominaba SIMD de longitud fija (AVX2), pero no hab\'ia programado bucles controlados por predicados (\texttt{svwhilelt\_b32}) agn\'osticos a $\text{VL} \in \{128,256,512,1024\}$ bits en AArch64. \\
+\rowcolor{gapbg}
+\textbf{C11} & \textbf{Instrumentaci\'on ROI (\texttt{m5ops}) y enlace est\'atico multihilo en \texttt{gem5} SE} & \textbf{1} & \textbf{[Brecha B2]} En Semana~6 se midi\'o el programa completo; desconoc\'ia c\'omo enlazar \texttt{m5\_reset\_stats}/\texttt{m5\_dump\_stats} en AArch64 y evitar el fallo de \texttt{pthreads} con \texttt{-static} en modo SE. \\
+\rowcolor{gapbg}
+\textbf{C12} & \textbf{Subsistema Ruby (\texttt{MESI\_Two\_Level} vs.\ \texttt{MOESI\_CMP\_directory}) y \emph{false sharing}} & \textbf{1} & \textbf{[Brecha B3]} Conoc\'ia los estados MESI/MOESI en teor\'ia (Semana~13), pero nunca hab\'ia simulado Ruby en \texttt{gem5}, interpretado contadores SLICC ni medido el tr\'afico de invalidaci\'on por falso compartido. \\
+\bottomrule
+\end{tabularx}
+}
+
+% ============================================================================
+% SUBSECCION 1.2: PRIORIZACION DE 3 BRECHAS CON METAS MEDIBLES Y FECHAS
+% ============================================================================
+\vspace{-2pt}
+\subsection*{\small\color{headblue}2. Priorizaci\'on de Tres Brechas de Aprendizaje y Plan de Acci\'on (AC1)}
+\vspace{-4pt}
+{\footnotesize
+Las tres brechas priorizadas responden al cambio tecnol\'ogico en procesadores de inferencia en el borde, donde las extensiones vectoriales escalables reemplazan al SIMD fijo y la coherencia por directorio sustituye al \emph{snooping} al escalar el n\'umero de n\'ucleos:
+}
+
+\vspace{1pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{3.05cm} L{4.65cm} Y C{1.65cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Brecha priorizada} & \textbf{Meta cuantificable y verificable} & \textbf{Estrategia de aprendizaje y verificaci\'on} & \textbf{Fecha meta} \\
+\midrule
+\textbf{B1} & \textbf{C10:} Vectorizaci\'on VLA en ARMv8-A SVE con intr\'insecos ACLE ($1 \to 3$) & Implementar en \texttt{src/gemm\_sve.c} y \texttt{src/common.h} un kernel GEMM \texttt{ikj} con intr\'insecos ACLE (\texttt{svwhilelt\_b32}, \texttt{svld1\_f32}, \texttt{svmla\_f32\_m}, \texttt{svst1\_f32}) que opere sin cambios de c\'odigo para $\text{VL} \in \{128,256,512,1024\}$ bits con error m\'aximo $< 10^{-6}$ frente a \texttt{double}. & \textbf{[E1] Especificaci\'on oficial + [E2] Inspecci\'on de ensamblador:} estudiar la gu\'ia ARM ACLE SVE y Stephens \emph{et al.} (2017); compilar con \texttt{-march=armv8-a+sve -fopt-info-vec} y verificar con \texttt{objdump -d} la generaci\'on de \texttt{whilelo}, \texttt{ld1w}, \texttt{fmla} y \texttt{st1w}. & \textbf{17-11-2026} \newline (\emph{Cumplido en} \texttt{5560c9e}) \\
+\rowcolor{rowgray}
+\textbf{B2} & \textbf{C11:} Delimitaci\'on estricta de la ROI (\texttt{m5ops}) y \texttt{pthreads} est\'atico en \texttt{gem5} SE ($1 \to 3$) & Aislar el $100\,\%$ de la inicializaci\'on, verificaci\'on y creaci\'on de hilos fuera de la ROI usando \texttt{m5\_reset\_stats}/\texttt{m5\_dump\_stats} y triple barrera POSIX en \texttt{src/gemm\_omp.c}, y extraer solo el primer bloque de \texttt{stats.txt} en \texttt{scripts/parse\_stats.py}. & \textbf{[E3] IA auditada + [E4] Prototipado experimental:} diagnosticar el fallo de TLS en \texttt{glibc} al enlazar \texttt{pthreads} con \texttt{-static} (resuelto con \texttt{-static -no-pie} y \texttt{--whole-archive -lpthread}) y codificar el respaldo en ensamblador en l\'inea \texttt{0xFF000110 | (func << 16)}. & \textbf{18-11-2026} \newline (\emph{C\'odigo en} \texttt{2cdbc0b}; V5--V6) \\
+\textbf{B3} & \textbf{C12:} Coherencia Ruby (\texttt{MESI} vs.\ \texttt{MOESI}) y diagn\'ostico de \emph{false sharing} ($1 \to 3$) & Ejecutar la matriz completa de E5 ($2,4,8$ n\'ucleos $\times$ \texttt{nopad}/\texttt{pad} a 64\,B en \texttt{MESI\_Two\_Level} y \texttt{MOESI\_CMP\_directory}) y explicar cuantitativamente c\'omo el estado \emph{Owned} (\texttt{O}) de MOESI modifica las transferencias cach\'e-a-cach\'e frente a MESI. & \textbf{[E1] Literatura primaria + [E2] Microbenchmarking diferencial:} contrastar el Cap.~12 de Carter y Nagarajan \emph{et al.} (2020) con los contadores de Ruby en \texttt{stats.txt} (latencia de fallo, invalidaciones y mensajes en la red) usando \texttt{src/false\_sharing.c}. & \textbf{22-11-2026} \newline (\emph{Benchmark en} \texttt{5560c9e}; E5) \\
+\bottomrule
+\end{tabularx}
+}
+
+\newpage
+% ============================================================================
+% PAGINA 2: AC2 - FICHA DE VIGILANCIA TECNOLOGICA Y RECURSOS DE APRENDIZAJE
+% ============================================================================
+{\color{headblue}\rule{\textwidth}{1.2pt}}\vspace{1pt}
+\subsection*{\small\color{headblue}3. Ficha de Vigilancia Tecnol\'ogica y Recursos de Aprendizaje (AC2)}
+\vspace{-4pt}
+{\footnotesize
+Se analizan \textbf{tres tecnolog\'ias emergentes} directamente vinculadas con la aceleraci\'on de multiplicaci\'on de matrices densas (GEMM) en procesadores de borde para inferencia de IA y \textbf{dos recursos t\'ecnicos primarios} para dominar la metodolog\'ia experimental en \texttt{gem5}.
+}
+
+\vspace{2pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimensi\'on} & \textbf{Tecnolog\'ia Emergente 1: Arm SVE2 y Scalable Matrix Extension (SME / SME2 en Armv9-A)} \\
+\midrule
+\textbf{?`Qu\'e es?} & Evoluci\'on de la extensi\'on vectorial escalable SVE de Armv8-A hacia \textbf{SVE2} (prop\'osito general y DSP) y \textbf{SME/SME2} (introducidas en Armv9.2-A/9.3-A). SME incorpora un modo \emph{Streaming SVE}, un registro bidimensional de acumulaci\'on matricial (\emph{ZA array tile} de hasta $SVL \times SVL$ bytes) e instrucciones de producto externo (\emph{outer product}, \texttt{FMOPA}) que calculan un bloque $C_{tile} \mathrel{+}= \mathbf{a}\otimes\mathbf{b}$ por ciclo a partir de dos vectores predicados. \\
+\rowcolor{rowgray}
+\textbf{?`Por qu\'e importa?} & Mientras que en SVE cl\'asico (evaluado en el Experimento~E3 con \texttt{svmla\_f32\_m}) cada instrucci\'on FMA realiza $VL/32$ operaciones con una relaci\'on c\'omputo/carga limitada por el ancho de banda de L1D, el producto externo de SME reutiliza cada elemento cargado a lo largo de toda una fila/columna del \emph{tile} ZA, multiplicando la intensidad aritm\'etica de GEMM en procesadores de borde y centro de datos (Arm Cortex-X925, Neoverse V2/V3, Apple M4). \\
+\textbf{Aporte a mi aprendizaje en el proyecto} & Permite explicar en el an\'alisis de \textbf{E3} y \textbf{E6} por qu\'e al escalar \texttt{VL} de 128 a 1024 bits en SVE el \emph{speedup} se aplana cuando la unidad de carga/almacenamiento (\texttt{LQFull}/\texttt{SQFull}) y los puertos de L1D se saturan, y c\'omo la industria resuelve ese cuello de botella pasando de vectores 1D (SVE) a arreglos matriciales 2D acoplados al registro (SME). \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [1] N.~Stephens \emph{et al.}, ``The ARM Scalable Vector Extension,'' \emph{IEEE Micro}, vol.~37, no.~2, pp.~26--39, 2017. \newline
+[2] Arm Ltd., \emph{Arm Architecture Reference Manual Supplement: The Scalable Matrix Extension (SME), for Armv9-A}, DDI~0616, 2024; y \emph{Arm C Language Extensions (ACLE)}, GitHub \texttt{ARM-software/acle}, 2026. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimensi\'on} & \textbf{Tecnolog\'ia Emergente 2: RISC-V Vector Extension (RVV 1.0) e Integrated Matrix Extension (IME)} \\
+\midrule
+\textbf{?`Qu\'e es?} & Est\'andar abierto ratificado por RISC-V International (\textbf{RVV 1.0}) que implementa paralelismo de datos agn\'ostico a la longitud vectorial (\emph{VLA}) mediante 32 registros vectoriales \texttt{v0--v31} de longitud dependiente del hardware (\texttt{VLEN}), agrupables din\'amicamente con el multiplicador \texttt{LMUL} $\in \{1/8,\dots,8\}$ y controlados por la instrucci\'on \texttt{vsetvli}, que negocia en tiempo de ejecuci\'on el n\'umero de elementos activos (\texttt{vl}) por iteraci\'on. \\
+\rowcolor{rowgray}
+\textbf{?`Por qu\'e importa?} & Representa la principal alternativa abierta a ARM SVE en aceleradores de inferencia en el borde (SiFive Intelligence X280/X390, Esperanto ET-SoC-1, XuanTie C908/C920). A diferencia de SVE ---que controla las colas de bucle mediante 16 registros de predicado por bit (\texttt{P0--P15}, instrucci\'on \texttt{whilelt})---, RVV controla la cola ajustando el registro de longitud \texttt{vl} con \texttt{vsetvli} y permite fusionar hasta 8 registros con \texttt{LMUL=8} para ocultar la latencia de memoria en GEMM. \\
+\textbf{Aporte a mi aprendizaje en el proyecto} & Al contrastar el bucle SVE que implement\'e en \texttt{src/common.h} (\texttt{svwhilelt\_b32(j, n)}) con el paradigma \texttt{vsetvli} de RVV 1.0, comprend\'i la diferencia fundamental entre el control por \emph{predicaci\'on por carril} (ARM SVE) y el control por \emph{longitud vectorial activa y agrupaci\'on de registros} (RVV), enriqueciendo la discusi\'on comparativa de arquitecturas vectoriales en el informe y en el video. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [3] RISC-V International, \emph{RISC-V ``V'' Vector Extension Specification, Version 1.0}, GitHub \texttt{riscv/riscv-v-spec}, 2021--2026. \newline
+[4] Documentaci\'on y notas de versi\'on de soporte RVV 1.0 y SVE en \texttt{gem5} v24--v26 (\texttt{https://www.gem5.org/blog/}). \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimensi\'on} & \textbf{Tecnolog\'ia Emergente 3: Coherencia por Directorio Escalable (MOESI, AMBA 5 CHI y CXL.cache)} \\
+\midrule
+\textbf{?`Qu\'e es?} & Arquitecturas de coherencia basadas en directorios distribuidos y estados de compartici\'on sucia (\emph{Owned}, \texttt{O}, en MOESI; estados \emph{UniqueDirty}/\emph{SharedDirty} en \textbf{Arm AMBA 5 Coherent Hub Interface, CHI}, extendidos fuera del empaquetado por \textbf{CXL.cache}). Permiten que un n\'ucleo comparta una l\'inea modificada directamente con otros n\'ucleos sin escribirla primero a la memoria principal (DRAM) y sin difundir invalidaciones por difusi\'on (\emph{broadcast snooping}). \\
+\rowcolor{rowgray}
+\textbf{?`Por qu\'e importa?} & En SoCs modernos de inferencia y \emph{chiplets} (de 4 a 64+ n\'ucleos), el \emph{snooping} satura el bus compartido. El protocolo \texttt{MOESI\_CMP\_directory} que evaluamos en Ruby (\textbf{E5}) modela exactamente este principio: cuando m\'ultiples hilos leen y actualizan bloques compartidos o sufren \emph{false sharing}, el estado \texttt{O} transfiere datos entre cach\'es L1/L2 a trav\'es de la interconexi\'on sin penalizar el controlador DRAM. \\
+\textbf{Aporte a mi aprendizaje en el proyecto} & Fundamenta mi hip\'otesis y el an\'alisis causal de \textbf{E5}: distinguir por qu\'e el relleno a 64\,B (\texttt{alignas(64)} en \texttt{src/false\_sharing.c}) elimina las invalidaciones espurias en ambos protocolos, mientras que en el caso patol\'ogico (\texttt{nopad}) \texttt{MOESI\_CMP\_directory} evita los \emph{write-backs} redundantes que fuerza \texttt{MESI\_Two\_Level} al pasar de \texttt{M} a \texttt{S}. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [5] V.~Nagarajan, D.~J.~Sorin, M.~D.~Hill y D.~A.~Wood, \emph{A Primer on Memory Consistency and Cache Coherence}, 2nd~ed., Synthesis Lectures on Computer Architecture, Springer, 2020. \newline
+[6] Arm Ltd., \emph{AMBA 5 CHI Architecture Specification}, IHI~0050G, 2024; y R.~Garc\'ia Ram\'irez, \emph{Multiprocesadores: M\'as All\'a de un Solo N\'ucleo} (Cap.~12, MESIF y MOESI), Curso EL4314, ITCR, 2026. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Recurso} & \textbf{Recursos Primarios de Aprendizaje Seleccionados para Cerrar las Brechas B1--B3} \\
+\midrule
+\textbf{R1: Documentaci\'on de \texttt{gem5} v26, \emph{Learning gem5} y contenedor OCI} & Se adopt\'o la imagen oficial \texttt{ghcr.io/gem5/devcontainer:v26-0} junto con \emph{Learning gem5} (Partes~I y III) y la gu\'ia de \texttt{m5ops} (\texttt{gem5.org/documentation/general\_docs/m5ops/}). Este recurso permiti\'o resolver sin recompilar el simulador (tarea inviable en una laptop de 7.4\,GB de RAM) tanto el uso del binario unificado \texttt{ALL} (que desde \texttt{gem5} 24.1 integra m\'ultiples protocolos Ruby) como la instrumentaci\'on exacta de la ROI en \texttt{src/common.h}. \\
+\rowcolor{rowgray}
+\textbf{R2: Especificaci\'on Arm ACLE SVE + verificaci\'on asistida por IA} & Se combin\'o la especificaci\'on oficial \emph{Arm C Language Extensions for SVE} con consultas puntuales a modelos de lenguaje (Claude / Gemini) sujetas a la regla de verificaci\'on emp\'irica del curso: cada sugerencia (banderas \texttt{-static -no-pie} para \texttt{pthreads} y predicaci\'on \texttt{svwhilelt\_b32}) fue validada compilando sin advertencias (\texttt{-Wall -Wextra}), ejecutando \texttt{make check} ($\text{error m\'aximo} = 4.501\times 10^{-7}$) y registrando el commit correspondiente en la bit\'acora \textbf{AC3}. \\
+\bottomrule
+\end{tabularx}
+}
+
+\end{document}
