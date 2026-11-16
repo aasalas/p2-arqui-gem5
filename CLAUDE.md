@@ -7,7 +7,7 @@ Guía para los LLM (Claude, Gemini) que trabajen en este repositorio.
 Proyecto 2 de Arquitectura de Computadores (EL4314, II-2026): evaluar en
 gem5 (modo SE, ARMv8 + SVE) arquitecturas paralelas para la multiplicación
 de matrices GEMM y recomendar un diseño con costo ≤ 32. Entrega: lunes
-30-11-2026. Grupo: Aarón Salas, Franco Román y Jesús Avendaño.
+30-11-2026. Grupo de tres: Aarón Salas, Franco Román Vargas y Jesús Solís.
 
 ## Qué leer antes de trabajar
 
@@ -15,9 +15,20 @@ de matrices GEMM y recomendar un diseño con costo ≤ 32. Entrega: lunes
    entregables y rúbrica). Es la fuente de verdad de los requisitos.
 2. `docs/plan.md`: el plan auditado, con decisiones y su justificación.
 3. `docs/bitacora.md`: qué se hizo, qué falló y qué quedó pendiente.
-4. `docs/context/md/`: el material del curso transcrito a Markdown (una
-   sección `## Página N` por diapositiva). Los originales están en
-   `docs/context/presentaciones/`.
+4. `docs/context/mapa_contexto.md`: qué material del curso respalda cada
+   experimento. El material transcrito está en `docs/context/md/` (una
+   sección `## Página N` por página; se cita como `[archivo, p. N]`) y los
+   originales en `docs/context/presentaciones/`.
+5. `docs/references/`: entradas BibTeX del curso e investigación web de gem5
+   sin verificar.
+
+## Entorno
+
+gem5 no se compila. Se usa GitHub Codespaces con `.devcontainer/` (imagen
+`ghcr.io/gem5/devcontainer:v26-0`: simulador en `/usr/local/bin/gem5` y
+`aarch64-linux-gnu-gcc`). `scripts/setup_env.sh` clona las fuentes de gem5 en
+`gem5/` (sin versionar) y compila `libm5.a`. La laptop de Aarón (Windows,
+7.4 GB de RAM) no puede correr los barridos.
 
 ## Estructura
 
