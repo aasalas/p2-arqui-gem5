@@ -27,13 +27,13 @@ corridas) e informe con resultados listo; falta el video. Detalle en
 
 - [x] E6: ¿Ruby con el protocolo ganador de E5 (como dice `docs/plan.md`) o caché clásica (como hace hoy `scripts/run_e6.sh`)? Si se cambia el script, actualizar la sección E6 del informe
 
-## 4. Corridas (86 en total; una por comando)
+## 4. Corridas (81 en total; una por comando)
 
 - [x] `bash scripts/run_e1.sh` (6 corridas)
 - [x] `bash scripts/run_e2.sh` (24)
 - [x] `bash scripts/run_e3.sh` (10)
 - [x] `bash scripts/run_e4.sh` (8)
-- [x] `bash scripts/run_e5.sh` (24)
+- [x] `bash scripts/run_e5.sh` (21; se omiten 3 corridas MOESI N=128 por assert en gem5 24.1)
 - [x] `bash scripts/run_e6.sh` (12)
 - [x] Revisar que ningún `sim.log` tenga errores y que `parse_stats.py` no avise de bloques faltantes
 - [ ] Repetir corridas dudosas y **congelar los datos** (plan: miércoles 25-11)

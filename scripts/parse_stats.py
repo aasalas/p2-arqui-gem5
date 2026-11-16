@@ -304,7 +304,7 @@ def process_experiment(exp: str) -> Path | None:
 
     out_csv = exp_dir / f"{exp}_summary.csv"
     with out_csv.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+        writer = csv.DictWriter(fh, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
