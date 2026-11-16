@@ -15,10 +15,11 @@ Costo = N_núcleos × (W_issue / 2 + VL / 128)
 
 ## Estado
 
-Planificación, benchmarks en C (`src/`) y scripts de corrida, extracción de
-métricas y graficación (`scripts/`) listos y validados en nativo (`make check`).
-Lo siguiente es abrir el Codespace, cerrar las verificaciones V1–V9 de
-[docs/plan.md](docs/plan.md) y lanzar `scripts/run_e1.sh` … `scripts/run_e6.sh`.
+Experimentos E1–E6 completos (81 corridas en `results/`, figuras y tablas en
+`report/`) e informe IEEE con su análisis en
+[report/informe_p2_gem5.pdf](report/informe_p2_gem5.pdf). Recomendación:
+8 núcleos, `W = 2`, VL de 256 bits (costo 24). Falta el video; ver
+[TODO.md](TODO.md).
 
 ## Integrantes
 
@@ -52,8 +53,17 @@ oficial `ghcr.io/gem5/devcontainer:v26-0`, que incluye el simulador
 1. En GitHub: **Code → Codespaces → Create codespace on develop**, con una
    máquina de 4 núcleos y 16 GB.
 2. Al crearse corre `scripts/setup_env.sh`, que clona las fuentes de gem5 en
-   `gem5/` (solo para `configs/` y `util/m5`) y compila `libm5.a`.
-3. Anotar aquí la versión que imprime `gem5 --version`: *pendiente*.
+   `gem5/` (solo para `configs/` y `util/m5`), compila `libm5.a` e instala
+   `matplotlib`.
+3. Versión comprobada: la imagen `v26-0` trae **gem5 24.1.0.1** (no la 26);
+   `setup_env.sh` la lee del encabezado de arranque, porque gem5 no tiene
+   `--version`, y clona la etiqueta `v24.1.0.1`.
+
+Particularidades de gem5 24.1 que el repo ya resuelve (detalle en
+[docs/bitacora.md](docs/bitacora.md)): `src/common.h` evita la llamada
+`clone3`, que gem5 no implementa; `configs/se_ruby.py` elige el protocolo
+Ruby en el binario `ALL`; `wbWidth` queda en su valor por defecto; y
+`MOESI_CMP_directory` no se corre con GEMM `N = 128`.
 
 La cuota gratuita es de 120 core-horas al mes por cuenta (180 con el Student
 Pack). Borrar el Codespace al terminar: detenido también consume
