@@ -22,8 +22,10 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT_DIR / "results"
 
-BEGIN_MARKER = "---------- Begin Simulation Statistics ----------"
-END_MARKER = "---------- End Simulation Statistics ----------"
+# gem5 escribe el marcador de fin con tres espacios ("Statistics   ------"),
+# así que los marcadores se reconocen por su texto y no por la línea exacta.
+BEGIN_MARKER = "Begin Simulation Statistics"
+END_MARKER = "End Simulation Statistics"
 
 _STAT_LINE_RE = re.compile(
     r"^([A-Za-z0-9_.:+-]+)\s+([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)"
@@ -43,21 +45,23 @@ def parse_first_roi_block(stats_path: Path) -> tuple[dict[str, float], int]:
     """
     metrics: dict[str, float] = {}
     in_block = False
+    first_closed = False
     blocks_seen = 0
 
     with stats_path.open(encoding="utf-8", errors="replace") as fh:
         for raw in fh:
             line = raw.strip()
-            if line == BEGIN_MARKER:
+            if line.startswith("-") and BEGIN_MARKER in line:
                 blocks_seen += 1
-                if blocks_seen == 1:
-                    in_block = True
+                in_block = blocks_seen == 1
                 continue
-            if line == END_MARKER:
+            if line.startswith("-") and END_MARKER in line:
                 if in_block:
-                    in_block = False
+                    first_closed = True
+                in_block = False
                 continue
-            if in_block and line and not line.startswith("#"):
+            # Solo el primer bloque (la ROI); los siguientes solo se cuentan.
+            if in_block and not first_closed and line and not line.startswith("#"):
                 m = _STAT_LINE_RE.match(line)
                 if m:
                     metrics[m.group(1)] = float(m.group(2))
@@ -124,11 +128,11 @@ def extract_common_row(run_dir: Path) -> dict[str, str | int | float] | None:
 
     l1d_misses = _sum_regex(
         stats,
-        r"^system\.cpu\d*\.dcache\.(overallMisses::total|overall_misses::total|demandMisses::total)$",
+        r"^system\.cpu\d*\.dcache\.(overallMisses::total|overall_misses::total)$",
     )
     l1d_accesses = _sum_regex(
         stats,
-        r"^system\.cpu\d*\.dcache\.(overallAccesses::total|overall_accesses::total|demandAccesses::total)$",
+        r"^system\.cpu\d*\.dcache\.(overallAccesses::total|overall_accesses::total)$",
     )
     l1d_miss_rate = (l1d_misses / l1d_accesses) if l1d_accesses > 0 else 0.0
 
