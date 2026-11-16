@@ -18,11 +18,42 @@
 #include <string.h>
 
 #ifdef USE_M5
+#if defined(HAVE_LIBM5)
 #include <gem5/m5ops.h>
-/** @brief Reset gem5 statistics at the start of the Region of Interest (ROI). */
 #define ROI_BEGIN() m5_reset_stats(0, 0)
-/** @brief Dump gem5 statistics at the end of the Region of Interest (ROI). */
 #define ROI_END() m5_dump_stats(0, 0)
+#elif defined(__aarch64__)
+/**
+ * @brief Emit AArch64 m5 pseudo-instruction (.inst 0xFF000110 | (func << 16)).
+ *
+ * Func 0x40 = m5_reset_stats(delay=0, period=0);
+ * Func 0x41 = m5_dump_stats(delay=0, period=0).
+ */
+static inline void m5_reset_stats_inline(void)
+{
+    register uint64_t x0 __asm__("x0") = 0;
+    register uint64_t x1 __asm__("x1") = 0;
+    __asm__ __volatile__(".inst 0xFF000110 | (0x40 << 16)"
+                         :
+                         : "r"(x0), "r"(x1)
+                         : "memory");
+}
+
+static inline void m5_dump_stats_inline(void)
+{
+    register uint64_t x0 __asm__("x0") = 0;
+    register uint64_t x1 __asm__("x1") = 0;
+    __asm__ __volatile__(".inst 0xFF000110 | (0x41 << 16)"
+                         :
+                         : "r"(x0), "r"(x1)
+                         : "memory");
+}
+#define ROI_BEGIN() m5_reset_stats_inline()
+#define ROI_END() m5_dump_stats_inline()
+#else
+#define ROI_BEGIN() ((void)0)
+#define ROI_END() ((void)0)
+#endif
 #else
 #define ROI_BEGIN() ((void)0)
 #define ROI_END() ((void)0)

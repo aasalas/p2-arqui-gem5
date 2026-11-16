@@ -11,10 +11,17 @@ CROSS_CC ?= aarch64-linux-gnu-gcc
 HOST_CC  ?= gcc
 
 GEM5_DIR ?= gem5
-M5_INC   := -DUSE_M5 -I$(GEM5_DIR)/include
-M5_LIB   := $(GEM5_DIR)/util/m5/build/arm64/out/libm5.a
+M5_LIB_PATH := $(GEM5_DIR)/util/m5/build/arm64/out/libm5.a
+ifneq ($(wildcard $(M5_LIB_PATH)),)
+M5_FLAGS := -DUSE_M5 -DHAVE_LIBM5 -I$(GEM5_DIR)/include
+M5_LIBS  := $(M5_LIB_PATH)
+else
+M5_FLAGS := -DUSE_M5
+M5_LIBS  :=
+endif
 
 COMMON_WARN := -Wall -Wextra -std=c11
+STATIC_FLAGS := -static -no-pie -fno-pie
 SCALAR_NO_VEC := -fno-tree-vectorize -fno-tree-slp-vectorize
 
 AARCH64_BINS := \
@@ -35,28 +42,28 @@ all: $(AARCH64_BINS)
 
 bin/gemm_scalar: src/gemm_scalar.c src/common.h
 	@mkdir -p bin
-	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a $(SCALAR_NO_VEC) -static \
-		$(M5_INC) $< $(M5_LIB) -lm -o $@
+	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a $(SCALAR_NO_VEC) $(STATIC_FLAGS) \
+		$(M5_FLAGS) $< $(M5_LIBS) -lm -o $@
 
 bin/gemm_sve: src/gemm_sve.c src/gemm_scalar.c src/common.h
 	@mkdir -p bin
-	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a+sve -DUSE_SVE -static \
-		$(M5_INC) $< $(M5_LIB) -lm -o $@
+	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a+sve -DUSE_SVE $(STATIC_FLAGS) \
+		$(M5_FLAGS) $< $(M5_LIBS) -lm -o $@
 
 bin/gemm_omp: src/gemm_omp.c src/common.h
 	@mkdir -p bin
-	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a $(SCALAR_NO_VEC) -static -pthread \
-		$(M5_INC) $< $(M5_LIB) -lm -o $@
+	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a $(SCALAR_NO_VEC) $(STATIC_FLAGS) -pthread \
+		$(M5_FLAGS) $< $(M5_LIBS) -lm -o $@
 
 bin/gemm_omp_sve: src/gemm_omp.c src/common.h
 	@mkdir -p bin
-	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a+sve -DUSE_SVE -static -pthread \
-		$(M5_INC) $< $(M5_LIB) -lm -o $@
+	$(CROSS_CC) $(COMMON_WARN) -O3 -march=armv8-a+sve -DUSE_SVE $(STATIC_FLAGS) -pthread \
+		$(M5_FLAGS) $< $(M5_LIBS) -lm -o $@
 
 bin/false_sharing: src/false_sharing.c src/common.h
 	@mkdir -p bin
-	$(CROSS_CC) $(COMMON_WARN) -O2 -march=armv8-a -static -pthread \
-		$(M5_INC) $< $(M5_LIB) -lm -o $@
+	$(CROSS_CC) $(COMMON_WARN) -O2 -march=armv8-a $(STATIC_FLAGS) -pthread \
+		$(M5_FLAGS) $< $(M5_LIBS) -lm -o $@
 
 native: $(NATIVE_BINS)
 
