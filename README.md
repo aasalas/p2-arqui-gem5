@@ -38,6 +38,8 @@ Lo siguiente es abrir el Codespace, cerrar las verificaciones V1–V9 de
 | [docs/bitacora.md](docs/bitacora.md) | Qué se hizo, qué falló y qué falta |
 | [docs/context/mapa_contexto.md](docs/context/mapa_contexto.md) | Qué material del curso citar en cada experimento |
 | [docs/references/referencias_curso.md](docs/references/referencias_curso.md) | Entradas BibTeX del material del curso |
+| [docs/aprendizaje_continuo/README.md](docs/aprendizaje_continuo/README.md) | Entregables individuales AC1–AC4 (30 % de la nota) y plantillas del equipo |
+| [report/src/main.tex](report/src/main.tex) | Informe técnico grupal en formato IEEE (`IEEEtran`) y base `references.bib` |
 | [CLAUDE.md](CLAUDE.md) | Reglas para los LLM que trabajen en el repo |
 
 ## Entorno

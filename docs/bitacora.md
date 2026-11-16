@@ -45,3 +45,14 @@ aprendizaje individual (AC3) es un entregable aparte, por persona.
   `scripts/plot_results.py`.
 - Se enviaron las invitaciones de escritura al repositorio en GitHub para
   `JesusSolis-LN`, `francorv961` y `francorv96`.
+- Se elaboraron y compilaron en `docs/aprendizaje_continuo/` los documentos
+  individuales de Aprendizaje Continuo (30 % de la nota):
+  `ac1_ac2_aaron_salas.pdf` (2 páginas: matriz de 12 competencias 0–3, 3
+  brechas priorizadas y ficha de vigilancia tecnológica AC2),
+  `bitacora_ac3_aaron_salas.pdf` (1 página horizontal con 4 estrategias de
+  aprendizaje y evidencia verificable por commit) y la plantilla del equipo
+  `plantilla_ac1_ac4_equipo.pdf` (reflexión crítica AC4 bajo el ciclo de Gibbs).
+- Se estructuró y compiló el esqueleto del informe técnico IEEE en
+  `report/src/main.tex` y `report/src/references.bib` (`report/informe_p2_gem5.pdf`,
+  4 páginas sin advertencias ni desbordes), listo para insertar automáticamente
+  las figuras de `report/figures/` conforme terminen las corridas E1–E6.
