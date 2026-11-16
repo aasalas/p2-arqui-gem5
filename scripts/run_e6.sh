@@ -68,3 +68,4 @@ run_candidate "C9" 8 2 256 256
 wait_all
 python3 "$ROOT_DIR/scripts/parse_stats.py" --exp e6
 python3 "$ROOT_DIR/scripts/plot_results.py" --exp e6
+python3 "$ROOT_DIR/scripts/make_tables.py" --exp e6

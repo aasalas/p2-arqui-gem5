@@ -67,7 +67,7 @@ Containers de VS Code.
 ```
 src/       benchmarks en C (gemm_scalar, gemm_sve, gemm_omp, false_sharing)
 configs/   configuración de gem5
-scripts/   setup_env.sh, run_e1.sh … run_e6.sh, parse_stats.py, gráficos
+scripts/   setup_env.sh, run_e1.sh … run_e6.sh, parse_stats.py, gráficos y tablas
 results/   una carpeta por corrida (stats.txt, config.ini) y los CSV
 report/    informe IEEE (LaTeX) y figuras
 tools/     utilidades ajenas a los experimentos (transcripción con Docling)
@@ -84,7 +84,7 @@ Dentro del Codespace (o contenedor `ghcr.io/gem5/devcontainer:v26-0`):
 bash scripts/setup_env.sh
 make check && make all
 
-# 2. Ejecutar cada experimento (un comando regenera corridas, CSV y figuras IEEE)
+# 2. Ejecutar cada experimento (un comando regenera corridas, CSV, figuras y tablas)
 bash scripts/run_e1.sh   # E1: TimingSimple, Minor, O3 (N = 64, 128)
 bash scripts/run_e2.sh   # E2: ancho superescalar W ∈ {1,2,4,8} × ROB ∈ {32,64,192}
 bash scripts/run_e3.sh   # E3: escalar vs. SVE con VL ∈ {128,256,512,1024}
