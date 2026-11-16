@@ -25,7 +25,12 @@ command -v aarch64-linux-gnu-gcc >/dev/null || {
 }
 
 # 1. Versión del binario y clon de las fuentes en esa etiqueta.
-VERSION="$("$GEM5_BIN" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+# gem5 no tiene --version: la versión sale en el encabezado que imprime al
+# ejecutar cualquier guion, así que se le pasa uno vacío.
+VACIO="$(mktemp --suffix=.py)"
+echo "pass" >"$VACIO"
+VERSION="$("$GEM5_BIN" -d "$(mktemp -d)" "$VACIO" 2>&1 | grep -oE 'gem5 version [0-9]+(\.[0-9]+)+' | grep -oE '[0-9]+(\.[0-9]+)+' | head -n 1 || true)"
+rm -f "$VACIO"
 echo "gem5 instalado: versión ${VERSION:-desconocida}"
 
 if [ ! -d "$GEM5_SRC/.git" ]; then
