@@ -56,3 +56,43 @@ aprendizaje individual (AC3) es un entregable aparte, por persona.
   `report/src/main.tex` y `report/src/references.bib` (`report/informe_p2_gem5.pdf`,
   4 páginas sin advertencias ni desbordes), listo para insertar automáticamente
   las figuras de `report/figures/` conforme terminen las corridas E1–E6.
+
+### Limpieza del repositorio e informe (Claude Opus 5.5, revisado por Aarón)
+
+- **Limpieza** (rama `chore/repo-cleanup`, merge `e90b74c`): se borró
+  `report/src/.gitkeep`, se movieron el borrador del plan y su auditoría a
+  `docs/archivo/` (se conservan como evidencia del uso de IA) y `.gitignore`
+  cubre ahora el PDF intermedio de `report/src/`, las trazas de gem5 y
+  `.pytest_cache/`. `tools/transcribir_docling.py` se queda: es lo que
+  regenera `docs/context/md/`. `docs/references/investigacion_gem5.md` también,
+  hasta cerrar V1–V9.
+- **Tablas reproducibles:** `scripts/make_tables.py` escribe
+  `report/tables/eX.tex` desde `results/eX/eX_summary.csv`; cada `run_eX.sh`
+  lo llama al final. El informe inserta la tabla si existe y, si no, un
+  recuadro con el comando que la genera. Probado con CSV sintéticos fuera del
+  repo; pasa `ruff check` y `ruff format`.
+- **Informe** (`report/src/main.tex`): reescrito con una hipótesis causal por
+  experimento (H1–H7). Las 10 citas del curso con página que usa se confirmaron abriendo
+  cada página en `docs/context/md/`. Compila en 5 páginas sin errores, sin
+  advertencias, sin citas indefinidas y sin cajas desbordadas; con tablas y
+  figuras sintéticas de tamaño real ocupa 6 de las 8 páginas permitidas.
+- **Errores encontrados al revisar:**
+  - El informe pedía `e1_ipc_cpi.pdf`, `e2_superscalar.pdf`, etc., pero
+    `plot_results.py` genera `e1_ipc_baseline.pdf`, `e2_superscalar_ipc.pdf`,
+    etc.: las figuras nunca se habrían insertado. Corregido en el informe.
+  - La tabla de candidatas de E6 del esqueleto no era la de `docs/plan.md`
+    ni la de `run_e6.sh`. El informe usa ahora la del script.
+  - El esqueleto afirmaba como resultados cosas aún no medidas (saturación
+    del ROB, mejora de "varios órdenes de magnitud", un `#pragma` que el
+    código no tiene). Se reescribieron como hipótesis o se eliminaron. La
+    AC3 tenía el mismo error del `#pragma` y decía `svmla_f32_m` en lugar de
+    `svmla_f32_x`; corregida.
+- `make check` se volvió a correr en WSL: `checksum = -13.939576`,
+  `max_err = 4.501e-07` en `gemm_scalar` y `gemm_omp` con 1 y 4 hilos.
+- **Sin cambios todavía:** ninguna corrida de gem5. Desde esta máquina `gh`
+  no tiene el permiso `codespace`, así que hay que abrir el Codespace a mano.
+- **Pendiente de decidir:** `docs/plan.md` dice que E6 corre con Ruby y el
+  protocolo ganador de E5, y que las dos mejores candidatas se repiten con
+  el otro protocolo y con N = 256. `run_e6.sh` usa caché clásica y repite
+  C4 y C9 con N = 256. El informe describe lo que hace el script; si se
+  cambia el script, hay que actualizar la sección de E6.
