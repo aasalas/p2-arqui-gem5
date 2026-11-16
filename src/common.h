@@ -63,6 +63,30 @@ static inline void m5_dump_stats_inline(void)
 #include <arm_sve.h>
 #endif
 
+#if defined(USE_M5) && defined(__aarch64__) && defined(__linux__)
+#include <errno.h>
+#include <stddef.h>
+/**
+ * @brief Make glibc fall back from clone3 to clone under gem5 SE mode.
+ *
+ * glibc >= 2.34 creates threads with the clone3 syscall (435), which gem5
+ * 24.1 does not implement in SE mode: it aborts with "Syscall 435 out of
+ * range" instead of returning ENOSYS. Defining __clone3 here keeps the
+ * static linker from pulling glibc's clone3.o, and returning ENOSYS makes
+ * pthread_create use the classic clone syscall, which gem5 supports.
+ */
+int __clone3(void *cl_args, size_t size, int (*func)(void *), void *arg);
+int __clone3(void *cl_args, size_t size, int (*func)(void *), void *arg)
+{
+    (void)cl_args;
+    (void)size;
+    (void)func;
+    (void)arg;
+    errno = ENOSYS;
+    return -1;
+}
+#endif
+
 /** @brief L1D/L2 cache line size in bytes (used for aligned allocation). */
 #define CACHE_LINE 64
 
