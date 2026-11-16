@@ -15,8 +15,10 @@ Costo = N_núcleos × (W_issue / 2 + VL / 128)
 
 ## Estado
 
-Planificación terminada; todavía no hay simulaciones. Lo siguiente es abrir
-el Codespace y cerrar las verificaciones V1–V9 de [docs/plan.md](docs/plan.md).
+Planificación, benchmarks en C (`src/`) y scripts de corrida, extracción de
+métricas y graficación (`scripts/`) listos y validados en nativo (`make check`).
+Lo siguiente es abrir el Codespace, cerrar las verificaciones V1–V9 de
+[docs/plan.md](docs/plan.md) y lanzar `scripts/run_e1.sh` … `scripts/run_e6.sh`.
 
 ## Integrantes
 
@@ -68,6 +70,24 @@ results/   una carpeta por corrida (stats.txt, config.ini) y los CSV
 report/    informe IEEE (LaTeX) y figuras
 tools/     utilidades ajenas a los experimentos (transcripción con Docling)
 docs/      enunciado, plan, bitácora, contexto del curso y referencias
+```
+
+## Reproducción de experimentos
+
+Dentro del Codespace (o contenedor `ghcr.io/gem5/devcontainer:v26-0`):
+
+```bash
+# 1. Preparar fuentes de gem5 y libm5.a (idempotente) y compilar binarios AArch64
+bash scripts/setup_env.sh
+make check && make all
+
+# 2. Ejecutar cada experimento (un comando regenera corridas, CSV y figuras IEEE)
+bash scripts/run_e1.sh   # E1: TimingSimple, Minor, O3 (N = 64, 128)
+bash scripts/run_e2.sh   # E2: ancho superescalar W ∈ {1,2,4,8} × ROB ∈ {32,64,192}
+bash scripts/run_e3.sh   # E3: escalar vs. SVE con VL ∈ {128,256,512,1024}
+bash scripts/run_e4.sh   # E4: multiprocesador 1, 2, 4, 8 núcleos
+bash scripts/run_e5.sh   # E5: coherencia Ruby (MESI vs. MOESI, false sharing y GEMM)
+bash scripts/run_e6.sh   # E6: candidatas C1..C10 con costo ≤ 32 y frontera de Pareto
 ```
 
 ## Flujo de trabajo con git

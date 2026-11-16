@@ -33,3 +33,15 @@ aprendizaje individual (AC3) es un entregable aparte, por persona.
 - **Sin verificar todavía:** nada de gem5 se ha ejecutado. La lista V1–V9 de
   `docs/plan.md` es lo primero que se hace en el Codespace. Lo más incierto
   es cómo se elige el protocolo Ruby en el binario `ALL` (V7).
+- Se implementaron y validaron en nativo (`make check` en WSL, `N = 16`,
+  error máximo `4.501e-07`, `checksum = -13.939576`) los cuatro benchmarks en
+  `src/`: `gemm_scalar.c`, `gemm_sve.c` (intrínsecos ACLE agnósticos al VL),
+  `gemm_omp.c` (pthreads con doble barrera para aislar la creación de hilos
+  fuera de la ROI y soporte `-DUSE_SVE` para E6) y `false_sharing.c` (`nopad`
+  vs. `pad` a 64 B), todos sobre `src/common.h` y `Makefile` con `-static -no-pie`.
+- Se añadieron los scripts reproducibles `scripts/run_e1.sh` … `run_e6.sh`
+  (idempotentes, sobre `scripts/common.sh`), el extractor del primer bloque
+  de la ROI `scripts/parse_stats.py` y el generador de figuras IEEE
+  `scripts/plot_results.py`.
+- Se enviaron las invitaciones de escritura al repositorio en GitHub para
+  `JesusSolis-LN`, `francorv961` y `francorv96`.
