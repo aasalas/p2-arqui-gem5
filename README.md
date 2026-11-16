@@ -34,8 +34,8 @@ Lo siguiente es abrir el Codespace, cerrar las verificaciones V1–V9 de
 |---|---|
 | [docs/enunciado.md](docs/enunciado.md) | Requisitos, experimentos E1–E6, entregables y rúbrica |
 | [docs/plan.md](docs/plan.md) | Plan vigente: decisiones, corridas, cronograma y riesgos |
-| [docs/auditoria_plan.md](docs/auditoria_plan.md) | Qué se corrigió del borrador y por qué |
 | [docs/bitacora.md](docs/bitacora.md) | Qué se hizo, qué falló y qué falta |
+| [docs/archivo/](docs/archivo/README.md) | Borrador del plan y su auditoría (evidencia del uso de IA) |
 | [docs/context/mapa_contexto.md](docs/context/mapa_contexto.md) | Qué material del curso citar en cada experimento |
 | [docs/references/referencias_curso.md](docs/references/referencias_curso.md) | Entradas BibTeX del material del curso |
 | [docs/aprendizaje_continuo/README.md](docs/aprendizaje_continuo/README.md) | Entregables individuales AC1–AC4 (30 % de la nota) y plantillas del equipo |
@@ -71,7 +71,8 @@ scripts/   setup_env.sh, run_e1.sh … run_e6.sh, parse_stats.py, gráficos
 results/   una carpeta por corrida (stats.txt, config.ini) y los CSV
 report/    informe IEEE (LaTeX) y figuras
 tools/     utilidades ajenas a los experimentos (transcripción con Docling)
-docs/      enunciado, plan, bitácora, contexto del curso y referencias
+docs/      enunciado, plan, bitácora, contexto del curso, referencias,
+           aprendizaje continuo (AC1–AC4) y archivo de borradores
 ```
 
 ## Reproducción de experimentos

@@ -1,7 +1,7 @@
 # Plan de ejecución
 
-Versión auditada del 16-11-2026. Parte de `docs/plan_borrador_gemini.md`; los
-cambios están justificados en `docs/auditoria_plan.md`. El enunciado
+Versión auditada del 16-11-2026. Parte de `docs/archivo/plan_borrador_gemini.md`; los
+cambios están justificados en `docs/archivo/auditoria_plan.md`. El enunciado
 (`docs/enunciado.md`) manda sobre este documento.
 
 - **Entrega:** lunes 30-11-2026. Quedan dos semanas, no las cuatro del enunciado.

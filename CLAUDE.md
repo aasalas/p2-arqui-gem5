@@ -21,6 +21,8 @@ de matrices GEMM y recomendar un diseño con costo ≤ 32. Entrega: lunes
    originales en `docs/context/presentaciones/`.
 5. `docs/references/`: entradas BibTeX del curso e investigación web de gem5
    sin verificar.
+6. `docs/archivo/`: borrador del plan y su auditoría. Ya no guían el trabajo;
+   se conservan como evidencia del uso de IA.
 
 ## Entorno
 
@@ -39,7 +41,8 @@ scripts/   run_e1.sh … run_e6.sh, parse_stats.py, gráficos
 results/   una carpeta por corrida (stats.txt, config.ini) y los CSV
 report/    informe IEEE (LaTeX) y figuras
 tools/     utilidades que no son parte de los experimentos
-docs/      enunciado, plan, bitácora, contexto del curso y referencias
+docs/      enunciado, plan, bitácora, contexto del curso, referencias,
+           aprendizaje continuo (AC1–AC4) y archivo de borradores
 ```
 
 ## Reglas

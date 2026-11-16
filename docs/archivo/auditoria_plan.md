@@ -1,6 +1,6 @@
 # Auditoría del borrador de plan
 
-Revisión de `docs/plan_borrador_gemini.md` hecha por Claude (Fable 5.2) el
+Revisión de `docs/archivo/plan_borrador_gemini.md` hecha por Claude (Fable 5.2) el
 16-11-2026. El resultado es `docs/plan.md`.
 
 ## Veredicto
