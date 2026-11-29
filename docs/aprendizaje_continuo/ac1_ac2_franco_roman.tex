@@ -1,0 +1,173 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=1.30cm,top=1.15cm,bottom=1.20cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{headblue}{RGB}{24,58,108}
+\definecolor{rowgray}{RGB}{246,248,251}
+\definecolor{gapbg}{RGB}{255,246,232}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{plain}
+
+% Si Franco desea mostrar su carne en el encabezado, basta agregarlo aqui:
+\newcommand{\FrancoIdentidad}{\texttt{francoroman@estudiantec.cr} $\cdot$ \texttt{francorv961}}
+
+\begin{document}
+
+{\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+{\normalsize\textbf{\color{headblue}Plan de Aprendizaje Individual (AC1) y Ficha de Vigilancia Tecnol\'ogica (AC2)}} &
+\textbf{EL4314 $\cdot$ II Semestre 2026} \\
+\textbf{Estudiante:} Franco Rom\'an Vargas \quad (\FrancoIdentidad) &
+\textbf{Proyecto 2:} GEMM en \texttt{gem5} \\
+\textbf{Grupo:} Aar\'on Salas, Franco Rom\'an Vargas y Jes\'us Sol\'is \quad (\texttt{github.com/aasalas/p2-arqui-gem5}) &
+\textbf{Rol / Atributo:} E3, E4 y E6 $\cdot$ AC1--AC2
+\end{tabularx}
+}
+\vspace{1pt}
+{\color{headblue}\rule{\textwidth}{0.8pt}}
+
+\vspace{-4pt}
+\subsection*{\small\color{headblue}1. Diagn\'ostico Inicial de Competencias (AC1)}
+\vspace{-4pt}
+{\footnotesize
+Escala inicial: \textbf{0} = sin experiencia previa; \textbf{1} = visto en teor\'ia pero sin pr\'actica directa en la herramienta; \textbf{2} = aplicado con gu\'ia en laboratorios previos; \textbf{3} = manejo independiente demostrado antes. Resalto las \textbf{tres brechas prioritarias} ligadas a mi rol en E3 (SVE), E4 (multiprocesador y Amdahl), E6 (frontera de Pareto) y la extracci\'on limpia de la regi\'on de inter\'es.
+}
+
+\vspace{1pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{4.55cm} C{0.80cm} Y@{}}
+\toprule
+\textbf{\#} & \textbf{Competencia t\'ecnica / transversal} & \textbf{Nivel} & \textbf{Justificaci\'on concreta al inicio del proyecto} \\
+\midrule
+C1 & Programaci\'on en C11, matrices en memoria contigua y validaci\'on & \textbf{2} & Trabajo previo con multiplicaci\'on de matrices y verificaci\'on num\'erica en laboratorios del curso; faltaba cuidar alineaci\'on a 64\,B para evitar cruces de l\'inea. \\
+\rowcolor{rowgray}
+C2 & Vectorizaci\'on SIMD de ancho fijo (x86-64 AVX2) & \textbf{3} & Experiencia directa del Proyecto~1 operando varios flotantes por instrucci\'on con registros de 256 bits y comparando contra una versi\'on escalar. \\
+C3 & Control de versiones con Git y trabajo en equipo & \textbf{2} & Uso regular de repositorios en GitHub (\texttt{francorv961}); deb\'ia adaptarme al flujo de ramas e integraci\'on con \texttt{--no-ff} acordado por el grupo. \\
+\rowcolor{rowgray}
+C4 & Procesamiento de datos y gr\'aficos en Python (\texttt{csv}, \texttt{matplotlib}) & \textbf{2} & Elaboraci\'on previa de tablas y gr\'aficos en cursos de ingenier\'ia, aunque sin parsear archivos largos de estad\'isticas con m\'ultiples volcados como \texttt{stats.txt}. \\
+C5 & Redacci\'on t\'ecnica en \LaTeX{} formato IEEE (\texttt{IEEEtran}) & \textbf{2} & Manejo de documentos de dos columnas y referencias BibTeX; requer\'ia integrar figuras vectoriales de 3.5 pulgadas y tablas generadas por script. \\
+\rowcolor{rowgray}
+C6 & Ejecuci\'on fuera de orden (\texttt{O3}) y cuellos de botella de ILP & \textbf{2} & Base te\'orica de Semanas~8--10 sobre ROB, renombrado y despacho; faltaba relacionar el ancho del n\'ucleo con la presi\'on sobre la cola de cargas. \\
+C7 & Jerarqu\'ia de cach\'e, localidad espacial (\texttt{ikj}) y fallos de capacidad & \textbf{2} & Pr\'actica de Semana~6 con \texttt{matmul.c}; pendiente analizar qu\'e ocurre cuando los vectores piden m\'as l\'ineas simult\'aneas de las que soportan los MSHR de L1D. \\
+\rowcolor{rowgray}
+C8 & Multiprocesadores en memoria compartida y ley de Amdahl & \textbf{2} & C\'alculo de \emph{speedup}, eficiencia y fracci\'on serial en Semana~13 y Lab~12; nunca lo hab\'ia medido en un simulador de ciclos aislando la sincronizaci\'on. \\
+\rowcolor{gapbg}
+\textbf{C9} & \textbf{[Brecha B1] Medición estricta de la ROI (\texttt{m5ops}) y lectura de \texttt{stats.txt}} & \textbf{1} & En Semana~6 medimos el binario entero; no sab\'ia c\'omo distinguir los bloques de \texttt{stats.txt} ni el riesgo de contaminar la fracci\'on serial con la verificaci\'on. \\
+\rowcolor{gapbg}
+\textbf{C10} & \textbf{[Brecha B2] Escalamiento vectorial ARMv8-A SVE y techo de memoria} & \textbf{1} & Conoc\'ia AVX2 fijo, pero no c\'omo escala un mismo binario SVE de 128 a 1024 bits ni c\'omo diagnosticar en \texttt{gem5} el bloqueo de L1D por falta de MSHR. \\
+\rowcolor{gapbg}
+\textbf{C11} & \textbf{[Brecha B3] Exploraci\'on multicriterio bajo presupuesto y Pareto (E6)} & \textbf{1} & Hab\'ia evaluado cambios aislados, pero no diez arquitecturas combinando n\'ucleos, ancho y vector bajo $\text{Costo} \le 32$ con an\'alisis de sensibilidad ($N=256$). \\
+C12 & Protocolos de coherencia MESI y MOESI & \textbf{2} & Comprensi\'on conceptual de estados e invalidaciones vista en clase para contrastar por qu\'e GEMM por filas no sufre escrituras compartidas. \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{-2pt}
+\subsection*{\small\color{headblue}2. Priorizaci\'on de Tres Brechas y Plan de Acci\'on (AC1)}
+\vspace{-4pt}
+{\footnotesize
+Prioric\'e estas tres brechas porque sostienen directamente mis experimentos asignados (\textbf{E3}, \textbf{E4} y la propuesta integradora \textbf{E6}):
+}
+
+\vspace{1pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{3.05cm} L{4.65cm} Y C{1.65cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Brecha priorizada} & \textbf{Meta concreta y verificable} & \textbf{Estrategia de aprendizaje y comprobaci\'on} & \textbf{Fecha meta} \\
+\midrule
+\textbf{B1} & \textbf{C9:} Aislamiento de la ROI y extracci\'on exacta desde \texttt{stats.txt} ($1 \to 3$) & Garantizar que todas las tablas y figuras provengan solo del primer bloque de \texttt{stats.txt} (entre \texttt{m5\_reset\_stats} y \texttt{m5\_dump\_stats}), usando \texttt{simTicks/simFreq} y verificando en E4 que la verificaci\'on final no infle $f_s$. & \textbf{[E4] Automatizaci\'on + [E2] Auditor\'ia manual de bloques:} inspeccionar un \texttt{stats.txt} real l\'inea por l\'inea, comprobar que existan dos bloques exactos en las 81 corridas y contrastar $S(8)$ antes y despu\'es de filtrar. & \textbf{18-11-2026} \\
+\rowcolor{rowgray}
+\textbf{B2} & \textbf{C10:} Ganancia de SVE seg\'un \texttt{VL} y l\'imite de los MSHR de L1D ($1 \to 3$) & Explicar con datos de \textbf{E3} por qu\'e el \emph{speedup} llega a $21.1\times$ con $N=64$ pero se frena en $9.5\times$ con $N=128$, cuantificando los ciclos bloqueados por MSHR en L1D al subir de 128 a 1024 bits. & \textbf{[E1] Literatura base + [E2] Contraste de tama\~nos:} leer Stephens \emph{et al.} (2017) y cruzar instrucciones ejecutadas, IPC y contadores \texttt{blocked\_cycles::no\_mshrs} entre $N=64$ (cabe en L1D) y $N=128$ (no cabe). & \textbf{21-11-2026} \\
+\textbf{B3} & \textbf{C11:} Selecci\'on de arquitectura en frontera de Pareto y sensibilidad ($1 \to 3$) & Evaluar las 10 candidatas C1--C10 con $\text{Costo} \le 32$, identificar la frontera de Pareto y defender la elecci\'on de \texttt{C9} (costo 24) y \texttt{C3} (presupuesto 16), m\'as el efecto de desbordar L2 con $N=256$ y $N=1024$. & \textbf{[E1] Hill y Marty (2008) + [E3] IA auditada con datos:} relacionar la ley de Amdahl multicore con los topes medidos en E2--E4 y validar cada argumento de sensibilidad contra los fallos reales de L2 en $N=256$. & \textbf{25-11-2026} \\
+\bottomrule
+\end{tabularx}
+}
+
+\newpage
+{\color{headblue}\rule{\textwidth}{1.2pt}}\vspace{1pt}
+\subsection*{\small\color{headblue}3. Ficha de Vigilancia Tecnol\'ogica y Recursos de Aprendizaje (AC2)}
+\vspace{-4pt}
+{\footnotesize
+Estudio \textbf{tres tendencias actuales} que explican hacia d\'onde se mueve el dise\~no de procesadores para multiplicaci\'on de matrices bajo l\'imites de energ\'ia y memoria, junto con \textbf{dos recursos clave} usados durante el proyecto.
+}
+
+\vspace{2pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimensi\'on} & \textbf{Tecnolog\'ia Emergente 1: Paralelismo Libre de Longitud Fija en el Borde (ARM SVE2 y RISC-V RVV 1.0)} \\
+\midrule
+\textbf{?`Qu\'e es?} & Conjunto de instrucciones vectoriales donde el ancho del registro f\'isico puede ir de 128 a 1024+ bits sin tocar el binario compilado, controlando los bordes de bucle con predicados (\textbf{ARM SVE/SVE2}) o ajustando la longitud vectorial activa en cada iteraci\'on (\textbf{RISC-V RVV 1.0}). \\
+\rowcolor{rowgray}
+\textbf{?`Por qu\'e importa?} & A diferencia del AVX2 fijo que usamos en el Proyecto~1, un procesador embebido de bajo costo puede implementar unidades de 128 o 256 bits y correr exactamente el mismo c\'odigo que un servidor de 512 bits, ajustando el punto de dise\~no al presupuesto disponible. \\
+\textbf{Aporte a mi aprendizaje} & Conecta directo con \textbf{E3} y \textbf{E6}: entend\'i por qu\'e un vector moderado de 256 bits en 8 n\'ucleos (\texttt{C9}) aprovecha mucho mejor el presupuesto de 32 unidades que meter un solo vector gigante de 1024 bits (\texttt{C1}) frenado por la cach\'e L1D. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [1] N.~Stephens \emph{et al.}, ``The ARM Scalable Vector Extension,'' \emph{IEEE Micro}, vol.~37, no.~2, pp.~26--39, 2017. \newline
+[2] RISC-V International, \emph{RISC-V ``V'' Vector Extension Specification v1.0}, \texttt{github.com/riscv/riscv-v-spec}, 2021--2026. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimensi\'on} & \textbf{Tecnolog\'ia Emergente 2: Concurrencia de Memoria No Bloqueante (MSHR Profundos, Prefetchers y LPDDR5X/HBM)} \\
+\midrule
+\textbf{?`Qu\'e es?} & Mejoras en el subsistema de cach\'e para sostener alto paralelismo a nivel de memoria (\emph{MLP}): tablas m\'as amplias de registros de fallos pendientes (\emph{MSHR}), preb\'usqueda de zancada en hardware y memorias de alto ancho de banda en dispositivos de IA. \\
+\rowcolor{rowgray}
+\textbf{?`Por qu\'e importa?} & En cargas densas como GEMM, sumar unidades vectoriales m\'as anchas sirve de poco si la L1D se bloquea tras unos pocos fallos en vuelo. Seg\'un el modelo \emph{Roofline}, cuando cae la reutilizaci\'on en cach\'e el techo lo impone el tr\'afico de memoria y la cantidad de fallos que pueden solaparse. \\
+\textbf{Aporte a mi aprendizaje} & Fue clave para explicar el quiebre de la curva de \textbf{E3} con $N=128$: la L1D tiene solo 4 MSHR y pasa el 74\,\% de los ciclos bloqueada con 1024 bits, y tambi\'en explica por qu\'e al subir a $N=256$ en \textbf{E6} hace falta bloqueo de cach\'e (\emph{tiling}) en software. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [3] S.~Williams, A.~Waterman y D.~Patterson, ``Roofline: An Insightful Visual Performance Model for Multicore Architectures,'' \emph{Commun. ACM}, vol.~52, no.~4, 2009. \newline
+[4] K.~Goto y R.~A.~van de Geijn, ``Anatomy of High-Performance Matrix Multiplication,'' \emph{ACM TOMS}, vol.~34, no.~3, 2008. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimensi\'on} & \textbf{Tecnolog\'ia Emergente 3: Dise\~no Multicore Asim\'etrico y Muchos N\'ucleos Eficientes bajo Presupuesto de \'Area} \\
+\midrule
+\textbf{?`Qu\'e es?} & Arquitecturas modernas (como Arm DynamIQ, Neoverse serie N/E y SoCs para inferencia en el borde) que combinan varios n\'ucleos fuera de orden de ancho moderado (2--4 v\'ias) en lugar de pocos n\'ucleos monol\'iticos muy anchos, guiadas por la ley de Amdahl bajo restricci\'on de costo. \\
+\rowcolor{rowgray}
+\textbf{?`Por qu\'e importa?} & Cuando el algoritmo tiene una fracci\'on serial casi nula ($f_s < 0.002$, como GEMM por filas), invertir silicio en m\'as n\'ucleos escala casi linealmente, mientras que duplicar el ancho superescalar de un n\'ucleo rinde cada vez menos por los l\'imites de ventana e instrucciones de carga. \\
+\textbf{Aporte a mi aprendizaje} & Respalda te\'oricamente lo que medimos en \textbf{E4} ($S(8)=7.97$, eficiencia 99.6\,\%) y justifica por qu\'e en \textbf{E6} las candidatas \texttt{C1} y \texttt{C2} quedan fuera de la frontera de Pareto frente a \texttt{C9} y \texttt{C3}. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [5] M.~D.~Hill y M.~R.~Marty, ``Amdahl's Law in the Multicore Era,'' \emph{IEEE Computer}, vol.~41, no.~7, pp.~33--38, 2008. \newline
+[6] J.~L.~Hennessy y D.~A.~Patterson, \emph{Computer Architecture: A Quantitative Approach}, 6th~ed., Cap.~1 y 5, Morgan Kaufmann, 2017. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Recurso} & \textbf{Recursos de Aprendizaje Seleccionados para Cerrar B1--B3} \\
+\midrule
+\textbf{R1: Documentaci\'on de estad\'isticas y \texttt{m5ops} de \texttt{gem5}} & Gu\'ias oficiales (\emph{Understanding gem5 Statistics} y \emph{m5ops}) que permitieron entender la estructura de bloques de \texttt{stats.txt}, el c\'alculo exacto del tiempo con \texttt{simTicks/simFreq} y la necesidad de aislar la verificaci\'on fuera de la ROI. \\
+\rowcolor{rowgray}
+\textbf{R2: Hill y Marty (2008) + an\'alisis en Python con IA auditada} & Lectura del art\'iculo base sugerido en el enunciado junto con scripts propios en Python (\texttt{parse\_stats.py}, \texttt{plot\_results.py}), usando IA solo como apoyo y validando cada f\'ormula y n\'umero contra los archivos crudos de \texttt{results/}. \\
+\bottomrule
+\end{tabularx}
+}
+
+\end{document}

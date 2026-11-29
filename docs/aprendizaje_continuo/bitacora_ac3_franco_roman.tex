@@ -1,0 +1,72 @@
+\documentclass[10pt,letterpaper,landscape]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=1.15cm,top=1.05cm,bottom=1.05cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{headblue}{RGB}{24,58,108}
+\definecolor{rowgray}{RGB}{246,248,251}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{plain}
+
+\newcommand{\FrancoIdentidad}{\texttt{francoroman@estudiantec.cr} $\cdot$ \texttt{francorv961}}
+
+\begin{document}
+
+{\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+{\normalsize\textbf{\color{headblue}Bit\'acora Individual de Aprendizaje Continuo (AC3)}} &
+\textbf{EL4314 $\cdot$ II Semestre 2026} \\
+\textbf{Estudiante:} Franco Rom\'an Vargas \quad (\FrancoIdentidad) &
+\textbf{Proyecto 2:} Arquitecturas paralelas GEMM en \texttt{gem5} \\
+\textbf{Repositorio:} \texttt{https://github.com/aasalas/p2-arqui-gem5} &
+\textbf{Estrategias:} \textbf{E1} Literatura $\cdot$ \textbf{E2} Inspecci\'on \texttt{stats.txt} $\cdot$ \textbf{E3} IA Auditada $\cdot$ \textbf{E4} Automatizaci\'on
+\end{tabularx}
+}
+\vspace{1pt}
+{\color{headblue}\rule{\textwidth}{0.8pt}}
+
+\vspace{1pt}
+{\scriptsize
+\textbf{Tipos de estrategia sostenidos ($\ge 3$ distintos en AC3):}
+\textbf{[E1] Estudio de literatura base y apuntes del curso} (Stephens \emph{et al.} 2017, Hill y Marty 2008 y material de cach\'e/multiprocesadores);
+\textbf{[E2] Inspecci\'on directa de \texttt{stats.txt} y contraste entre tama\~nos} (lectura de bloques, MSHR y fallos L1D/L2 para $N=64, 128, 256$);
+\textbf{[E3] Apoyo con IA verificada num\'ericamente} (toda f\'ormula o resumen se comprueba a mano sobre los CSV antes de aceptarse);
+\textbf{[E4] Automatizaci\'on de m\'etricas y gr\'aficas} (\texttt{parse\_stats.py}, \texttt{plot\_results.py} y \texttt{make\_tables.py} sin copiar cifras a mano).
+}
+
+\vspace{2pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}C{1.45cm} C{1.40cm} L{2.25cm} L{5.35cm} C{1.10cm} Y L{4.25cm}@{}}
+\toprule
+\textbf{Fecha / Sem.} & \textbf{Brecha / Comp.} & \textbf{Estrategia empleada} & \textbf{Acci\'on ejecutada} & \textbf{Tiempo} & \textbf{Resultado obtenido y verificaci\'on emp\'irica} & \textbf{Evidencia verificable en el repositorio} \\
+\midrule
+16-11-2026 \newline (Sem.~1) & \textbf{B1} (C9: ROI y estructura de \texttt{stats.txt}) & \textbf{[E1]} Gu\'ia \texttt{gem5} + \textbf{[E2]} Pruebas con $N=16$ & Revisi\'on de c\'omo \texttt{m5\_reset\_stats}, \texttt{m5\_dump\_stats} y la triple barrera de \texttt{gemm\_omp.c} separan \texttt{stats.txt} en dos bloques, y definici\'on de m\'etricas de E3, E4 y E6. & 2.0\,h & Confirmado que la creaci\'on de hilos y la verificaci\'on quedan fuera del primer volcado. Se adopt\'o \texttt{simTicks/simFreq} porque \texttt{simSeconds} redondea a $1\,\mu\text{s}$ y distorsionaba corridas cortas. & \texttt{src/common.h}, \texttt{src/gemm\_omp.c}, \nolinkurl{docs/plan.md} y \nolinkurl{ac1_ac2_franco_roman.pdf}. \\
+\rowcolor{rowgray}
+17--18 nov \newline (Sem.~2) & \textbf{B1} (C4, C9: Bug cr\'itico del bloque ROI) & \textbf{[E2]} Lectura manual de \texttt{stats.txt} + \textbf{[E4]} Fix en parser & Al revisar E4 con $N=64$, el speedup con 8 n\'ucleos sal\'ia en \texttt{5.74} ($f_s \approx 0.055$). Se abri\'o \texttt{stats.txt} l\'inea por l\'inea para hallar el origen de esa fracci\'on serial. & 2.5\,h & Se encontr\'o el error m\'as grave del proyecto: \texttt{gem5} escribe tres espacios antes de los guiones finales de \texttt{End Simulation Statistics}, por lo que el parser le\'ia el segundo bloque con la verificaci\'on. Al arreglarlo, $S(8)$ subi\'o a \texttt{7.96}. & Commit \texttt{ffa5451}, \nolinkurl{scripts/parse_stats.py} y \nolinkurl{docs/bitacora.md}. \\
+19--21 nov \newline (Sem.~2) & \textbf{B2} (C7, C10: SVE y MSHR en E3) & \textbf{[E1]} Stephens (2017) + \textbf{[E2]} Contraste $N=64$ vs.\ $128$ & An\'alisis de las 10 corridas de E3 (\texttt{VL} de 128 a 1024 bits) cruzando reducci\'on de instrucciones, IPC y ciclos bloqueados en L1D entre ambos tama\~nos. & 2.5\,h & Con $N=64$ (cabe en L1D) el speedup llega a \texttt{21.08}$\times$, superando la baja de instrucciones (\texttt{12.4}$\times$) porque alivia la LQ. Con $N=128$ se frena en \texttt{9.50}$\times$ (IPC \texttt{0.91}): los 4 MSHR bloquean L1D el 74\,\% de los ciclos. & \nolinkurl{results/e3/e3_summary.csv}, \nolinkurl{report/tables/e3.tex} y \nolinkurl{report/figures/e3_sve_speedup.pdf}. \\
+\rowcolor{rowgray}
+22--24 nov \newline (Sem.~3) & \textbf{B1}, C8 \newline (Multicore y Amdahl) & \textbf{[E1]} Hill y Marty (2008) + \textbf{[E3]} IA verificada & Validaci\'on de \texttt{e4\_summary.csv} (1, 2, 4 y 8 n\'ucleos O3 con $W=2$), c\'alculo de eficiencia $E(P)$ y despeje de $f_s$ para contrastar nuestra hip\'otesis inicial H5. & 2.0\,h & Se refut\'o H5: con 8 n\'ucleos y $N=128$, $S(8)=7.97$, eficiencia 99.6\,\% y $f_s = 0.0006$. No hay desbalance (8 divide a 128), cada hilo escribe sus filas y solo hay dos barreras en la ROI. & \nolinkurl{results/e4/e4_summary.csv}, \nolinkurl{report/tables/e4.tex} y \nolinkurl{report/figures/e4_multicore_speedup.pdf}. \\
+25--27 nov \newline (Sem.~3--4) & \textbf{B3} (C11: Frontera de Pareto y sensibilidad E6) & \textbf{[E4]} Gr\'afica de Pareto + \textbf{[E2]} Corridas $N=256$ & Comparaci\'on de las 10 candidatas C1--C10 ($\text{Costo} \le 32$), frontera de Pareto (\texttt{C6, C3, C9, C10}) y sensibilidad para costo $\le 16$ y matrices grandes ($N=256, 1024$). & 2.5\,h & \texttt{C9} (8 n\'ucleos, $W=2$, VL 256, costo 24) logra \texttt{0.151 ms} (solo 0.5\,\% m\'as que \texttt{C10}, que cuesta 32). Con presupuesto 16 gana \texttt{C3} (\texttt{0.191 ms}, rend./costo \texttt{327.1}). Con $N=256$, L2 falla 19--22\,\% y \texttt{C9} supera 22\,\% a \texttt{C4}. & \nolinkurl{results/e6/e6_summary.csv}, \nolinkurl{report/tables/e6.tex} y \nolinkurl{report/figures/e6_pareto_cost_time.pdf}. \\
+\rowcolor{rowgray}
+28--29 nov \newline (Sem.~4) & Exposici\'on en video y cierre \textbf{AC4} & \textbf{[E1]} Ciclo de Gibbs + \textbf{[E4]} Revisi\'on de guion & Verificaci\'on de cifras de mis 5 bloques del video (Diap.\ 5, 6, 9, 10 y 11) frente a las tablas del informe y redacci\'on de mi reflexi\'on final \texttt{AC4} (1 p\'agina). & 2.5\,h & Bloques cronometrados en 4:34 y compilaci\'on limpia de \texttt{ac4\_reflexion\_franco\_roman.pdf} cerrando las brechas B1--B3 en nivel 3. & \nolinkurl{report/guion_video_p2_gem5.md}, \nolinkurl{report/presentacion_p2_gem5.pptx} y \nolinkurl{ac4_reflexion_franco_roman.pdf}. \\
+\bottomrule
+\end{tabularx}
+}
+
+\end{document}

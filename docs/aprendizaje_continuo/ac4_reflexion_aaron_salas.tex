@@ -1,0 +1,108 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=1.35cm,top=1.20cm,bottom=1.20cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{headblue}{RGB}{24,58,108}
+\definecolor{rowgray}{RGB}{246,248,251}
+\definecolor{gapbg}{RGB}{255,246,232}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{plain}
+
+\begin{document}
+
+{\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+{\normalsize\textbf{\color{headblue}Reflexi\'on Cr\'itica Individual Final (AC4) y Contraste de Competencias}} &
+\textbf{EL4314 $\cdot$ II Semestre 2026} \\
+\textbf{Estudiante:} Aar\'on David Salas Alvarado \quad (Carn\'e: \texttt{2022437501} $\cdot$ \texttt{aasalas@estudiantec.cr}) &
+\textbf{L\'ider de:} E1--E2 e Infraestructura SVE \\
+\textbf{Grupo:} Aar\'on Salas, Franco Rom\'an Vargas y Jes\'us Sol\'is \quad (\texttt{github.com/aasalas/p2-arqui-gem5}) &
+\textbf{Atributo:} Aprendizaje Continuo (AC4)
+\end{tabularx}
+}
+\vspace{1pt}
+{\color{headblue}\rule{\textwidth}{0.8pt}}
+
+\vspace{-4pt}
+\subsection*{\small\color{headblue}1. Contraste de la Matriz de Competencias: Diagn\'ostico Inicial (Sem.~1) vs.\ Final (Sem.~4)}
+\vspace{-4pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{4.95cm} C{0.95cm} C{0.95cm} C{0.85cm} Y@{}}
+\toprule
+\textbf{\#} & \textbf{Competencia del proyecto} & \textbf{Inicial} & \textbf{Final} & \textbf{$\Delta$} & \textbf{Evidencia verificable del nivel alcanzado} \\
+\midrule
+C1 & Programaci\'on en C11 y memoria alineada (\texttt{64 B}) & 3 & 3 & $+0$ & \texttt{src/common.h} con \texttt{aligned\_alloc}, validado con \texttt{make check}. \\
+\rowcolor{rowgray}
+C2 & Vectorizaci\'on SIMD de ancho fijo (x86-64 AVX2) & 3 & 3 & $+0$ & Base comparativa previa del Proyecto~1 (\texttt{p1-arqui-juaa}). \\
+C3 & Flujo colaborativo Git Flow y \emph{Conventional Commits} & 3 & 3 & $+0$ & Ramas tem\'aticas e integraci\'on \texttt{--no-ff} en \texttt{develop}. \\
+\rowcolor{rowgray}
+C4 & Automatizaci\'on reproducible (Bash, Python, CSV, \texttt{.pptx}) & 3 & 3 & $+0$ & \texttt{run\_e1.sh}--\texttt{run\_e6.sh}, \texttt{make\_tables.py} y \texttt{make\_presentation.py}. \\
+C5 & Redacci\'on t\'ecnica IEEE en \LaTeX{} (\texttt{IEEEtran}) & 3 & 3 & $+0$ & \nolinkurl{report/informe_p2_gem5.pdf} (6 p\'aginas, 0 advertencias). \\
+\rowcolor{rowgray}
+C6 & Pipeline superescalar \texttt{O3CPU} y l\'imites de ILP & 2 & 3 & $+1$ & Diagn\'ostico de saturaci\'on en $W=2$ por \texttt{LQFull} (32 entradas) en E2. \\
+C7 & Jerarqu\'ia de cach\'e, orden \texttt{ikj} y bloqueo por MSHR & 2 & 3 & $+1$ & An\'alisis de aciertos en MSHR de O3 (E1) y L1D bloqueada 74\,\% en E3 ($N=128$). \\
+\rowcolor{rowgray}
+C8 & Escalabilidad multiprocesador (\texttt{pthreads}) y ley de Amdahl & 2 & 3 & $+1$ & Triple barrera en \texttt{gemm\_omp.c} y $S(8)=7.97$ ($f_s \le 0.002$) en E4. \\
+C9 & Configuraci\'on de \texttt{gem5} SE y diagn\'ostico de \texttt{stats.txt} & 2 & 3 & $+1$ & Resoluci\'on de versi\'on \texttt{v24.1.0.1} y \texttt{wbWidth} en Codespaces (\texttt{719eabc}). \\
+\rowcolor{gapbg}
+\textbf{C10} & \textbf{[Brecha B1] Programaci\'on vectorial ARMv8-A SVE (ACLE)} & \textbf{1} & \textbf{3} & \textbf{$+2$} & Kernel \texttt{gemm\_sve.c} (\texttt{svwhilelt\_b32\_s32}, \texttt{svmla\_f32\_x}) validado en VL 128--1024. \\
+\rowcolor{gapbg}
+\textbf{C11} & \textbf{[Brecha B2] ROI (\texttt{m5ops}) y \texttt{pthreads} est\'atico en SE} & \textbf{1} & \textbf{3} & \textbf{$+2$} & Fix \texttt{-static -no-pie} y \texttt{\_\_clone3} $\to$ \texttt{ENOSYS} en \texttt{common.h} (\texttt{31ed853}). \\
+\rowcolor{gapbg}
+\textbf{C12} & \textbf{[Brecha B3] Coherencia Ruby (\texttt{MESI} vs.\ \texttt{MOESI})} & \textbf{1} & \textbf{3} & \textbf{$+2$} & Envoltorio \texttt{configs/se\_ruby.py} y an\'alisis de \texttt{Use\_Timeout} en E5 (\texttt{70e8ff4}). \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{-2pt}
+\subsection*{\small\color{headblue}2. Evaluaci\'on Cr\'itica de las Estrategias de Aprendizaje (con Evidencia de AC3)}
+\vspace{-4pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} C{1.65cm} Y@{}}
+\toprule
+\textbf{Estrategia empleada} & \textbf{Juicio cr\'itico} & \textbf{Qu\'e funcion\'o, qu\'e fall\'o y c\'omo se ajust\'o con evidencia real} \\
+\midrule
+\textbf{[E1] Especificaciones primarias} (ARM ACLE, Stephens 2017, Nagarajan 2020) & \textbf{Muy eficaz} & Leer directamente la especificaci\'on ACLE permiti\'o escribir el bucle SVE agn\'ostico al ancho a la primera (\texttt{5560c9e}) y confirmar en el desensamblado las instrucciones \texttt{whilelt}, \texttt{ld1w}, \texttt{fmad} y \texttt{st1w}. \\
+\rowcolor{rowgray}
+\textbf{[E2] Prototipado incremental y aislamiento de fallos} (\texttt{make check}, pruebas m\'inimas) & \textbf{Decisiva} & Fue la estrategia que destrab\'o los dos peores problemas t\'ecnicos: el \texttt{SIGSEGV} de \texttt{pthreads} con \texttt{-static} en WSL y el aborto \texttt{Syscall 435} de \texttt{glibc 2.39} en \texttt{gem5} (\texttt{\_\_clone3}), resueltos aislando cada causa con $N=16$ antes de lanzar 81 corridas. \\
+\textbf{[E3] IA generativa auditada} (Claude / Gemini con prueba obligatoria) & \textbf{Eficaz solo con auditor\'ia} & Aceler\'o la estructura inicial, pero sin revisi\'on propia habr\'ia metido errores serios: en el borrador del plan hab\'ia una cita mal y una candidata con costo $>32$, y en el primer esqueleto del informe los nombres de figura no coincid\'ian con \texttt{plot\_results.py}. Ajustamos la regla a cero c\'odigo o dato sin corrida real. \\
+\rowcolor{rowgray}
+\textbf{[E4] Automatizaci\'on total de tablas y gr\'aficos} (\texttt{parse\_stats.py}, \texttt{make\_tables.py}) & \textbf{Muy eficaz tras ajuste} & Evit\'o copiar n\'umeros a mano, aunque en la primera corrida descubrimos que \texttt{gem5} pon\'ia tres espacios en el cierre del bloque y el parser le\'ia el segundo volcado. Tras arreglarlo (\texttt{ffa5451}), regenerar las 6 tablas tom\'o segundos. \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{-2pt}
+\subsection*{\small\color{headblue}3. Reflexi\'on seg\'un el Ciclo de Gibbs y Mejora Transferible}
+\vspace{-4pt}
+{\footnotesize
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Descripci\'on y puntos cr\'iticos:} Arrancamos con poco margen de tiempo, sin poder compilar \texttt{gem5} en la laptop local (7.4\,GB de RAM) y con herramientas que no domin\'abamos (SVE de longitud variable y coherencia Ruby). Al subir al Codespace aparecieron choques reales de versi\'on: la imagen \texttt{v26-0} tra\'ia \texttt{gem5 24.1.0.1}, \texttt{pthread\_create} abortaba por \texttt{clone3} y \texttt{wbWidth} angosto romp\'ia el pipeline O3 con 8 n\'ucleos.
+  \item \textbf{An\'alisis de qu\'e marc\'o la diferencia:} Separar la validaci\'on funcional en nativo (\texttt{make check}) de la simulaci\'on arquitect\'onica y exigir una lista corta de verificaciones previas (V1--V9) evit\'o perder horas de cuota en corridas inv\'alidas. Adem\'as, contrastar nuestras hip\'otesis contra los contadores internos nos ense\~n\'o que la intuici\'on inicial suele fallar: en E2 el tope no era el ancho ni la IQ sino la cola de cargas de 32 entradas, y en E5 MOESI ganaba en falso compartido por retenci\'on (\texttt{Use\_Timeout}) y no por el estado \emph{Owned}.
+  \item \textbf{Plan de mejora transferible:} Ante el pr\'oximo simulador o arquitectura nueva, no escribir\'e ning\'un guion de barrido completo ni esqueleto de tablas antes de correr una prueba m\'inima de punta a punta en el entorno real y verificar con un caso trivial que el analizador extrae exactamente los contadores esperados.
+  \item \textbf{Intervenci\'on en el bloque de Aprendizaje Continuo del video (Diapositiva 11, 0:34):} \emph{``Mi brecha inicial era SVE: nunca hab\'ia escrito c\'odigo vectorial de longitud variable. Estudi\'e la especificaci\'on de ARM y prototip\'e el kernel paso a paso, validando cada versi\'on con \texttt{make check} contra una referencia en doble precisi\'on. Us\'e la IA como apoyo, pero ninguna sugerencia entr\'o al c\'odigo sin compilarla y probarla. Un error real: el programa con hilos fallaba al enlazarse de forma est\'atica, y solo lo resolvimos despu\'es de reproducirlo y aislarlo.''}
+\end{enumerate}
+}
+
+\end{document}
