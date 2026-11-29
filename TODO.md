@@ -47,14 +47,14 @@ corridas) e informe con resultados listo; falta el video. Detalle en
 - [x] Reescribir el resumen y las conclusiones con los resultados
 - [x] Compilar (`pdflatex`, `bibtex`, `pdflatex` ×2): 0 errores, 0 citas indefinidas, 0 `Overfull`, ≤ 8 páginas
 - [x] Copiar a `report/informe_p2_gem5.pdf`
-- [ ] Insertar el enlace del video
+- [x] Insertar el enlace del video (`https://youtu.be/jFtooI5ZvZs`)
 
 ## 6. Video (12–15 min, YouTube no listado)
 
 - [x] Decidir quién es A, B y C (`Aarón`: intro y E1–E2; `Franco`: E3–E4 y E6; `Jesús`: E5 y conclusiones)
 - [x] Guion con tiempos por bloque (`report/guion_video_p2_gem5.md` y `report/presentacion_p2_gem5.pptx`)
-- [ ] Grabación con los tres (Aarón listo; faltan clips de Jesús y Franco), edición y subida (domingo 29-11)
-- [ ] Probar el enlace desde otra cuenta y entregarlo en la plataforma
+- [x] Grabación con los tres, edición en 1080p (`14:10`) y subida en modo no listado (`https://youtu.be/jFtooI5ZvZs`)
+- [x] Probar el enlace sin sesión autenticada y dejarlo listo para entrega en la plataforma
 
 ## 7. Aprendizaje continuo (individual)
 
@@ -66,5 +66,5 @@ corridas) e informe con resultados listo; falta el video. Detalle en
 ## 8. Cierre
 
 - [x] Prueba de reproducción desde un clon limpio (`/tmp/p2_clean_clone`: `make check`, `parse_stats.py --all`, `make_tables.py --all`, `plot_results.py --all`)
-- [ ] Merge de `develop` a `main`
+- [x] Merge de `develop` a `main`
 - [ ] Coevaluación (lunes 30-11; guía equitativa lista en `docs/aprendizaje_continuo/coevaluacion_equipo.md`)
