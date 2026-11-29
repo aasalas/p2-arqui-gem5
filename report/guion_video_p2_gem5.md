@@ -7,7 +7,8 @@ orador del `.pptx` se generan desde este archivo con
 `<!-- notas:N -->` y `<!-- /notas -->` se copia a la diapositiva N sin las
 indicaciones entre corchetes.
 
-- **Duración objetivo:** 13 min 30 s (rango del enunciado: 12–15 min).
+- **Enlace publicado (YouTube, no listado, 14:10):** https://youtu.be/jFtooI5ZvZs
+- **Duración objetivo:** 13 min 30 s (rango del enunciado: 12–15 min; duración real: 14 min 10 s).
 - **Ritmo de cálculo:** 135 palabras por minuto, más 1.5 s por cada `[PAUSA]`.
 - **Marcadores:** `[PAUSA]` = respirar y dejar leer la gráfica;
   `[SEÑALAR ...]` = mover el puntero o el cursor a ese elemento.

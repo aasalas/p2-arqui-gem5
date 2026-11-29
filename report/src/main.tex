@@ -314,7 +314,7 @@ C10 & 8 & 4 & 256  & 32 & Tope del presupuesto \\
   \item GEMM paralelizado por filas escala casi idealmente hasta 8 núcleos; la fracción serial de Amdahl depende de lo que el programa ejecuta en serie, no del número de núcleos.
   \item El falso compartido multiplica el tiempo por hasta 11 con 8 núcleos. MOESI lo atenúa 20\,\% reteniendo la línea, pero solo separar los datos en líneas distintas lo elimina. Para GEMM el protocolo es indiferente.
   \item Con costo $\le32$ se recomienda C9: 8 núcleos, $W=2$, VL de 256 bits, costo 24, \SI{0.151}{ms} con $N=128$. Con presupuesto 16 se recomienda C3. Con matrices que no caben en L2, ambas necesitan bloqueo de caché.
-  \item \textbf{Video de conclusiones} (YouTube, no listado, 12--15 min): \textit{enlace pendiente}.
+  \item \textbf{Video de conclusiones} (YouTube, no listado, 14:10): \url{https://youtu.be/jFtooI5ZvZs}.
 \end{enumerate}
 
 \bibliographystyle{IEEEtran}
