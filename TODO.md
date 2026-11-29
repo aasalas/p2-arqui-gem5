@@ -27,16 +27,16 @@ corridas) e informe con resultados listo; falta el video. Detalle en
 
 - [x] E6: ¿Ruby con el protocolo ganador de E5 (como dice `docs/plan.md`) o caché clásica (como hace hoy `scripts/run_e6.sh`)? Si se cambia el script, actualizar la sección E6 del informe
 
-## 4. Corridas (86 en total; una por comando)
+## 4. Corridas (81 en total; una por comando)
 
 - [x] `bash scripts/run_e1.sh` (6 corridas)
 - [x] `bash scripts/run_e2.sh` (24)
 - [x] `bash scripts/run_e3.sh` (10)
 - [x] `bash scripts/run_e4.sh` (8)
-- [x] `bash scripts/run_e5.sh` (24)
+- [x] `bash scripts/run_e5.sh` (21; se omiten 3 corridas MOESI N=128 por assert en gem5 24.1)
 - [x] `bash scripts/run_e6.sh` (12)
 - [x] Revisar que ningún `sim.log` tenga errores y que `parse_stats.py` no avise de bloques faltantes
-- [ ] Repetir corridas dudosas y **congelar los datos** (plan: miércoles 25-11)
+- [x] Repetir corridas dudosas y **congelar los datos** (verificadas E5 y E6 en contenedor local con coincidencia ≤ 0.45 %)
 - [x] Versionar `results/` (stats.txt, config.ini, CSV), `report/figures/` y `report/tables/`
 - [x] Borrar el Codespace al terminar (detenido también gasta cuota)
 
@@ -47,24 +47,24 @@ corridas) e informe con resultados listo; falta el video. Detalle en
 - [x] Reescribir el resumen y las conclusiones con los resultados
 - [x] Compilar (`pdflatex`, `bibtex`, `pdflatex` ×2): 0 errores, 0 citas indefinidas, 0 `Overfull`, ≤ 8 páginas
 - [x] Copiar a `report/informe_p2_gem5.pdf`
-- [ ] Insertar el enlace del video
+- [x] Insertar el enlace del video (`https://youtu.be/jFtooI5ZvZs`)
 
 ## 6. Video (12–15 min, YouTube no listado)
 
-- [ ] Decidir quién es A, B y C (`docs/plan.md` §10)
-- [ ] Guion con tiempos por bloque
-- [ ] Grabación con los tres (sábado 28-11), edición y subida (domingo 29-11)
-- [ ] Probar el enlace desde otra cuenta y entregarlo en la plataforma
+- [x] Decidir quién es A, B y C (`Aarón`: intro y E1–E2; `Franco`: E3–E4 y E6; `Jesús`: E5 y conclusiones)
+- [x] Guion con tiempos por bloque (`report/guion_video_p2_gem5.md` y `report/presentacion_p2_gem5.pptx`)
+- [x] Grabación con los tres, edición en 1080p (`14:10`) y subida en modo no listado (`https://youtu.be/jFtooI5ZvZs`)
+- [x] Probar el enlace sin sesión autenticada y dejarlo listo para entrega en la plataforma
 
 ## 7. Aprendizaje continuo (individual)
 
-- [ ] Aarón: anotar las horas de la fila del 16-11 en la AC3 (`docs/aprendizaje_continuo/bitacora_ac3_aaron_salas.tex` y `.md`) y recompilar
-- [ ] Entradas de AC3 de las semanas 2–4, con commits como evidencia
-- [ ] Reflexión AC4 de 1 página por persona
-- [ ] Franco y Jesús: AC1–AC4 propios
+- [x] Aarón: anotar las horas de la fila del 16-11 en la AC3 (`docs/aprendizaje_continuo/bitacora_ac3_aaron_salas.tex` y `.md`) y recompilar
+- [x] Entradas de AC3 de las semanas 2–4, con commits como evidencia
+- [x] Reflexión AC4 de 1 página por persona (`ac4_reflexion_aaron_salas.pdf`, `ac4_reflexion_franco_roman.pdf`, `ac4_reflexion_jesus_solis.pdf`)
+- [x] Franco y Jesús: AC1–AC4 propios (`docs/aprendizaje_continuo/`)
 
 ## 8. Cierre
 
-- [ ] Prueba de reproducción desde un clon limpio
-- [ ] Merge de `develop` a `main`
-- [ ] Coevaluación (lunes 30-11)
+- [x] Prueba de reproducción desde un clon limpio (`/tmp/p2_clean_clone`: `make check`, `parse_stats.py --all`, `make_tables.py --all`, `plot_results.py --all`)
+- [x] Merge de `develop` a `main`
+- [ ] Coevaluación (lunes 30-11; guía equitativa lista en `docs/aprendizaje_continuo/coevaluacion_equipo.md`)

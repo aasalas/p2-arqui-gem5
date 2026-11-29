@@ -1,0 +1,70 @@
+\documentclass[10pt,letterpaper,landscape]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=1.15cm,top=1.05cm,bottom=1.05cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{headblue}{RGB}{24,58,108}
+\definecolor{rowgray}{RGB}{246,248,251}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{plain}
+
+\begin{document}
+
+{\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+{\normalsize\textbf{\color{headblue}Bit\'acora Individual de Aprendizaje Continuo (AC3)}} &
+\textbf{EL4314 $\cdot$ II Semestre 2026} \\
+\textbf{Estudiante:} Jes\'us Sol\'is \quad ($\text{Carn\'e: } 2022201966 \cdot \texttt{emavendano@estudiantec.cr}$) &
+\textbf{Proyecto 2:} Arquitecturas paralelas GEMM en \texttt{gem5} \\
+\textbf{Repositorio / Rama:} \texttt{github.com/aasalas/p2-arqui-gem5} (\texttt{desarrollo-jesus} $\cdot$ \texttt{JesusSolis-LN}) &
+\textbf{Estrategias:} \textbf{E1} Literatura $\cdot$ \textbf{E2} Simulador $\cdot$ \textbf{E3} IA Verificada $\cdot$ \textbf{E4} Automatizaci\'on
+\end{tabularx}
+}
+\vspace{1pt}
+{\color{headblue}\rule{\textwidth}{0.8pt}}
+
+\vspace{1pt}
+{\scriptsize
+\textbf{Tipos de estrategia sostenidos ($\ge 3$ distintos en AC3):}
+\textbf{[E1] Lectura directa de literatura y documentacion} (Nagarajan \emph{et al.} 2020, guia Ruby/SLICC de \texttt{gem5} y presentaciones del curso);
+\textbf{[E2] Pruebas diferenciales en simulador} (compilacion cruzada, lectura de \texttt{objdump} y corridas propias en Docker+\texttt{gem5} revisando \texttt{stats.txt});
+\textbf{[E3] Apoyo con IA verificada en consola} (consultas puntuales a Gemini donde todo comando o cifra se comprueba corriendo el binario antes de usarlo);
+\textbf{[E4] Automatizacion y reproducibilidad} (wrappers locales sobre contenedor oficial, fix de saltos \texttt{LF}, clon limpio y ramas con \texttt{--no-ff}).
+}
+
+\vspace{2pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}C{1.45cm} C{1.40cm} L{2.25cm} L{5.35cm} C{1.10cm} Y L{4.25cm}@{}}
+\toprule
+\textbf{Fecha / Sem.} & \textbf{Brecha / Comp.} & \textbf{Estrategia usada} & \textbf{Accion ejecutada} & \textbf{Tiempo} & \textbf{Resultado y verificacion real} & \textbf{Evidencia en el repositorio} \\
+\midrule
+16-11-2026 \newline (Sem.~1) & \textbf{B2} (C2, C9: Docker + \texttt{gem5} SE) & \textbf{[E4]} Automatizacion + \textbf{[E2]} Pruebas cortas & Montaje local de Docker, descarga de \texttt{ghcr.io/gem5/devcontainer:v26-0}, wrappers en \texttt{/usr/local/bin/}, corrida de \texttt{setup\_env.sh} (\texttt{v24.1.0.1} y \texttt{libm5.a}), \texttt{make check} y \texttt{make all}. & 2.0\,h & Corrieron bien los 4 programas nativos ($N=16$, $\text{max\_err}=4.501\times 10^{-7}$), los 5 binarios AArch64 y 4 pruebas cortas en \texttt{gem5} (escalar, SVE, hilos y Ruby MESI) con 2 bloques en \texttt{stats.txt}. & \texttt{scripts/setup\_env.sh}, \texttt{Makefile}; rama \texttt{desarrollo-jesus}. \\
+\rowcolor{rowgray}
+16-11-2026 \newline (Sem.~1) & \textbf{B2}, C3, C4 \newline (Auditoria y \texttt{objdump}) & \textbf{[E3]} IA verificada + \textbf{[E2]} Desensamblado & Revision contra el HTML: ajuste \texttt{lineterminator="\textbackslash n"} en \texttt{parse\_stats.py}, conteo real (\texttt{81} corridas) en \texttt{TODO.md}, cambio a \texttt{LQFull} en plantilla AC4 y chequeo de \texttt{make disasm}. & 2.0\,h & \texttt{parse\_stats.py --all} ya no ensucia Git con \texttt{CRLF}. En la ROI de \texttt{gemm\_scalar.s} solo quedan \texttt{fmul}/\texttt{fadd} escalares y en \texttt{gemm\_sve.s} salen \texttt{whilelt}, \texttt{ld1w}, \texttt{fmad} y \texttt{st1w}. & Commits \texttt{40e934d}, \texttt{b72a2f3} (merge \texttt{2ec828f}), \texttt{934f702} (\texttt{6d1f0d6}); \nolinkurl{docs/verificacion_desensamblado.md}. \\
+16-11-2026 \newline (Sem.~1) & \textbf{B1--B3} \newline (AC1, AC2, C5) & \textbf{[E1]} Lectura base + \textbf{[E3]} IA verificada & Matriz inicial de 12 competencias, 3 brechas B1--B3, ficha AC2 (CHI/CXL.cache, SVE vs.\ RVV 1.0, build \texttt{ALL} de \texttt{gem5}), arreglo de mi correo en \texttt{main.tex} y plan de trabajo. & 1.5\,h & \texttt{ac1\_ac2\_jesus\_solis.pdf} quedo en 2 paginas limpias y \texttt{informe\_p2\_gem5.pdf} en 6 paginas con \texttt{emavendano@estudiantec.cr}. Subida la rama \texttt{origin/desarrollo-jesus}. & Commits \texttt{fee18e8} (\texttt{7ffc5c9}), \texttt{0049e61} (\texttt{5bb2fdd}), \texttt{46760eb} (\texttt{b09a48b}); \nolinkurl{docs/plan_trabajo_jesus.md}. \\
+\rowcolor{rowgray}
+19-11-2026 \newline (Sem.~2) & \textbf{B1, B3} (C12, C10: E5 Ruby y E6) & \textbf{[E2]} Corridas comparadas + \textbf{[E1]} Eventos SLICC & Re-simulacion en \texttt{/tmp/jesus\_verify} de 8 corridas clave de E5 (\texttt{false\_sharing} \texttt{nopad}/\texttt{pad} en 4 y 8 nucleos, \texttt{gemm\_omp} $N=64$ en MESI y MOESI) y 2 de E6 (\texttt{C3}, \texttt{C9}) en 56.2\,s. & 2.0\,h & 10/10 corridas con 2 bloques ROI. E5 calzo en 0.00--0.01\,\% y E6 en $\le 0.45$\,\% (varia un poco por el largo de \texttt{argv[0]} en pila SE). Visto \texttt{Use\_Timeout} en MOESI (\texttt{57159} y \texttt{114322}) y conteo limpio \texttt{Inv+Fwd\_GETX}. & Commits \texttt{289c1e2}, \texttt{650584f} (merge \texttt{2158734}); \nolinkurl{docs/verificacion_e5_e6.md} y \nolinkurl{docs/evidencias/verificacion_e5_e6_consola.png}. \\
+24-11-2026 \newline (Sem.~3) & \textbf{B1}, C11 \newline (Fallo MOESI y guion E5/C9) & \textbf{[E1]} Contraste con curso + \textbf{[E2]} Revision de logs & Analisis del aborto de \texttt{MOESI\_CMP\_directory} con GEMM $N=128$ al reemplazar lineas en L2 de 256\,kB y chequeo de cifras para mis diapositivas 7, 8, 11 y 12 contra \texttt{e5.tex} y \texttt{e6.tex}. & 2.0\,h & Confirmado que en GEMM ($N=64$) MESI y MOESI empatan en \texttt{0.069 ms} con 8 nucleos porque no hay escrituras compartidas, mientras sin relleno MESI tarda $11\times$ (\texttt{400052} invalidaciones) y MOESI $8.8\times$. & \nolinkurl{results/e5/e5_summary.csv}, \nolinkurl{report/tables/e5.tex} y \nolinkurl{report/guion_video_p2_gem5.md}. \\
+\rowcolor{rowgray}
+29-11-2026 \newline (Sem.~4) & Cierre repo, clon limpio y \textbf{AC4} & \textbf{[E4]} Clon limpio + \textbf{[E1]} Ciclo de Gibbs & Integracion de \texttt{make\_presentation.py}, guion y \texttt{.pptx} al repo, prueba de reproduccion desde un clon limpio en \texttt{/tmp} y redaccion final de mi reflexion \texttt{AC4} (1 pagina). & 2.5\,h & En un clon desde cero \texttt{make check}, \texttt{parse\_stats.py --all}, \texttt{make\_tables.py --all} y \texttt{plot\_results.py --all} regeneran todo sin fallos. Cerradas B1--B3 en nivel 3 en \texttt{ac4\_reflexion\_jesus\_solis.pdf}. & \nolinkurl{scripts/make_presentation.py}, \nolinkurl{report/presentacion_p2_gem5.pptx} y \nolinkurl{ac4_reflexion_jesus_solis.pdf}. \\
+\bottomrule
+\end{tabularx}
+}
+
+\end{document}
