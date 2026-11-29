@@ -26,11 +26,15 @@
 # ---------------------------------------------------------------------
 results/**/config.json
 results/**/config.dot*
+results/**/*.dot
+results/**/citations.bib
 results/**/*.svg
 results/**/*.pdf
 results/**/fs/
 results/**/simout*
 results/**/simerr*
+results/**/*.trace*
+results/**/system.terminal
 m5out/
 
 # ---------------------------------------------------------------------
@@ -40,6 +44,8 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+.pytest_cache/
+*.egg-info/
 
 # ---------------------------------------------------------------------
 # Vistas previas locales
@@ -68,7 +74,11 @@ __pycache__/
 *.vrb
 *.xdv
 *.dvi
+*.ps
+*-blx.bib
 _minted*/
+# PDF intermedio de report/src: la copia entregable es report/informe_p2_gem5.pdf
+report/src/*.pdf
 
 # ---------------------------------------------------------------------
 # Sistemas operativos / editores
@@ -79,3 +89,6 @@ Desktop.ini
 *~
 .vscode/
 .idea/
+
+# Salida del programa simulado (suma de verificación): se versiona
+!results/**/sim.log

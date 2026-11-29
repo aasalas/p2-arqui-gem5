@@ -1,0 +1,24 @@
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Programa & Prot. & $P$ & $t$ (ms) & Inval. & Mensajes & Lat. \\
+\midrule
+FS nopad & MESI & 2 & 1.100 & \num{100003} & \num{1226651} & 29.0 \\
+FS nopad & MESI & 4 & 2.200 & \num{200021} & \num{2430163} & 73.0 \\
+FS nopad & MESI & 8 & 4.400 & \num{400052} & \num{4836898} & 161.0 \\
+FS nopad & MOESI & 2 & 0.879 & \num{71445} & \num{421158} & 68.0 \\
+FS nopad & MOESI & 4 & 1.758 & \num{142880} & \num{811679} & 190.9 \\
+FS nopad & MOESI & 8 & 3.515 & \num{285762} & \num{1592214} & 436.8 \\
+FS pad & MESI & 2 & 0.400 & \num{8} & \num{26744} & 37.1 \\
+FS pad & MESI & 4 & 0.400 & \num{24} & \num{30328} & 37.0 \\
+FS pad & MESI & 8 & 0.401 & \num{59} & \num{37286} & 53.0 \\
+FS pad & MOESI & 2 & 0.400 & \num{17} & \num{35502} & 47.5 \\
+FS pad & MOESI & 4 & 0.401 & \num{22} & \num{40292} & 63.9 \\
+FS pad & MOESI & 8 & 0.401 & \num{44} & \num{49531} & 85.8 \\
+GEMM 64 & MESI & 2 & 0.272 & \num{66} & \num{57695} & 22.5 \\
+GEMM 64 & MESI & 4 & 0.136 & \num{154} & \num{66179} & 25.0 \\
+GEMM 64 & MESI & 8 & 0.069 & \num{196} & \num{80842} & 28.0 \\
+GEMM 64 & MOESI & 2 & 0.273 & \num{9} & \num{73712} & 32.4 \\
+GEMM 64 & MOESI & 4 & 0.137 & \num{28} & \num{85973} & 35.3 \\
+GEMM 64 & MOESI & 8 & 0.069 & \num{58} & \num{109170} & 30.8 \\
+\bottomrule
+\end{tabular}

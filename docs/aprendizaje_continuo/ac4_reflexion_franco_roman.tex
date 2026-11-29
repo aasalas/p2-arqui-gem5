@@ -1,0 +1,110 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=1.35cm,top=1.20cm,bottom=1.20cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{headblue}{RGB}{24,58,108}
+\definecolor{rowgray}{RGB}{246,248,251}
+\definecolor{gapbg}{RGB}{255,246,232}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{plain}
+
+\newcommand{\FrancoIdentidad}{\texttt{francoroman@estudiantec.cr} $\cdot$ \texttt{francorv961}}
+
+\begin{document}
+
+{\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+{\normalsize\textbf{\color{headblue}Reflexi\'on Cr\'itica Individual Final (AC4) y Contraste de Competencias}} &
+\textbf{EL4314 $\cdot$ II Semestre 2026} \\
+\textbf{Estudiante:} Franco Rom\'an Vargas \quad (\FrancoIdentidad) &
+\textbf{L\'ider de:} E3, E4 y Propuesta E6 \\
+\textbf{Grupo:} Aar\'on Salas, Franco Rom\'an Vargas y Jes\'us Sol\'is \quad (\texttt{github.com/aasalas/p2-arqui-gem5}) &
+\textbf{Atributo:} Aprendizaje Continuo (AC4)
+\end{tabularx}
+}
+\vspace{1pt}
+{\color{headblue}\rule{\textwidth}{0.8pt}}
+
+\vspace{-4pt}
+\subsection*{\small\color{headblue}1. Contraste de la Matriz de Competencias: Diagn\'ostico Inicial (Sem.~1) vs.\ Final (Sem.~4)}
+\vspace{-4pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{4.95cm} C{0.95cm} C{0.95cm} C{0.85cm} Y@{}}
+\toprule
+\textbf{\#} & \textbf{Competencia del proyecto} & \textbf{Inicial} & \textbf{Final} & \textbf{$\Delta$} & \textbf{Evidencia verificable del nivel alcanzado} \\
+\midrule
+C1 & Programaci\'on en C11 y matrices alineadas a 64\,B & 2 & 3 & $+1$ & Validaci\'on del orden \texttt{ikj} y reparto por filas en \texttt{src/common.h} y \texttt{gemm\_omp.c}. \\
+\rowcolor{rowgray}
+C2 & Vectorizaci\'on SIMD de ancho fijo (x86-64 AVX2) & 3 & 3 & $+0$ & Punto de partida del Proyecto~1 contrastado contra SVE en Diap.~5. \\
+C3 & Trabajo colaborativo con Git y revisi\'on de datos & 2 & 3 & $+1$ & Trazabilidad entre \texttt{results/}, tablas \LaTeX{} y diapositivas del grupo. \\
+\rowcolor{rowgray}
+C4 & Procesamiento automatizado de CSV y gr\'aficos IEEE & 2 & 3 & $+1$ & Validaci\'on de \texttt{parse\_stats.py} (\texttt{ffa5451}) y curvas de E3, E4 y E6. \\
+C5 & Redacci\'on cient\'ifica en \LaTeX{} (\texttt{IEEEtran}) & 2 & 3 & $+1$ & An\'alisis causal de E3, E4, E6 y sensibilidad en \nolinkurl{report/informe_p2_gem5.pdf}. \\
+\rowcolor{rowgray}
+C6 & Pipeline fuera de orden \texttt{O3CPU} y cola de cargas & 2 & 3 & $+1$ & Conexi\'on del alivio de la LQ en E3 ($N=64$) con el techo medido en E2. \\
+C7 & Jerarqu\'ia de cach\'e, capacidad de L1D/L2 y MSHR & 2 & 3 & $+1$ & Diagn\'ostico del 74\,\% de ciclos bloqueados por 4 MSHR en E3 ($N=128$). \\
+\rowcolor{rowgray}
+C8 & Multiprocesadores y ley de Amdahl & 2 & 3 & $+1$ & C\'alculo de $S(8)=7.97$, eficiencia 99.6\,\% y $f_s = 0.0006$ en \texttt{report/tables/e4.tex}. \\
+\rowcolor{gapbg}
+\textbf{C9} & \textbf{[Brecha B1] Delimitaci\'on de ROI y lectura exacta de \texttt{stats.txt}} & \textbf{1} & \textbf{3} & \textbf{$+2$} & Detecci\'on y arreglo del error de lectura del bloque 2 ($S(8): 5.74 \to 7.96$). \\
+\rowcolor{gapbg}
+\textbf{C10} & \textbf{[Brecha B2] Escalamiento SVE (128--1024 bits) y techo de memoria} & \textbf{1} & \textbf{3} & \textbf{$+2$} & Contraste de \emph{speedup} $21.1\times$ ($N=64$) frente a $9.5\times$ ($N=128$) en E3. \\
+\rowcolor{gapbg}
+\textbf{C11} & \textbf{[Brecha B3] Frontera de Pareto y sensibilidad bajo presupuesto} & \textbf{1} & \textbf{3} & \textbf{$+2$} & Selecci\'on justificada de \texttt{C9} (costo 24), \texttt{C3} (costo 16) y an\'alisis con $N=256$. \\
+C12 & Protocolos de coherencia MESI y MOESI & 2 & 3 & $+1$ & Justificaci\'on del uso de cach\'e cl\'asica en E6 dado que GEMM no comparte escrituras. \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{-2pt}
+\subsection*{\small\color{headblue}2. Evaluaci\'on Cr\'itica de las Estrategias de Aprendizaje (con Evidencia de AC3)}
+\vspace{-4pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm} C{1.65cm} Y@{}}
+\toprule
+\textbf{Estrategia empleada} & \textbf{Juicio cr\'itico} & \textbf{Por qu\'e funcion\'o o qu\'e ajuste exigi\'o en la pr\'actica} \\
+\midrule
+\textbf{[E1] Art\'iculos base y apuntes del curso} (Stephens 2017, Hill y Marty 2008) & \textbf{Muy eficaz} & Nos dio el marco exacto para plantear hip\'otesis falsables: en E4 esper\'abamos p\'erdida de eficiencia con 8 n\'ucleos (H5), y entender las tres fuentes te\'oricas de sobrecosto permiti\'o explicar con claridad por qu\'e los datos la refutaron. \\
+\rowcolor{rowgray}
+\textbf{[E2] Inspecci\'on manual de \texttt{stats.txt} crudo} & \textbf{Clave} & Confiar solo en el CSV resumido nos habr\'ia hecho reportar conclusiones falsas. Abrir \texttt{stats.txt} revel\'o dos fallos: el marcador de fin ten\'ia tres espacios (met\'ia la verificaci\'on en E4) y sum\'abamos fallos \texttt{overall} y \texttt{demand} duplicados. \\
+\textbf{[E3] Apoyo con IA verificada sobre los datos} & \textbf{Eficaz con control} & Sirvi\'o para agilizar c\'odigo de extracci\'on y gr\'aficos, pero el mismo bug del marcador demostr\'o que una expresi\'on escrita r\'apido con ayuda de IA puede pasar sin dar error de sintaxis y aun as\'i medir la regi\'on equivocada. \\
+\rowcolor{rowgray}
+\textbf{[E4] Regeneraci\'on autom\'atica de tablas y figuras} & \textbf{Alta eficacia} & Una vez corregido \texttt{parse\_stats.py} (\texttt{ffa5451}), regenerar los 6 CSV, las tablas \LaTeX{} y las figuras tom\'o segundos y asegur\'o que ning\'un dato viejo quedara olvidado en el informe ni en la presentaci\'on. \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{-2pt}
+\subsection*{\small\color{headblue}3. Reflexi\'on seg\'un el Ciclo de Gibbs y Mejora Transferible}
+\vspace{-4pt}
+{\footnotesize
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Descripci\'on del momento clave:} Cuando salieron los primeros n\'umeros de E4, con ocho n\'ucleos el \emph{speedup} parec\'ia quedarse en 5.74 y la ley de Amdahl estimaba un 5.5\,\% de c\'odigo serial. En primera instancia parec\'ia razonable atribuirlo a la sincronizaci\'on de hilos, pero en el c\'odigo dentro de la ROI solo hab\'ia dos barreras y un bucle completamente paralelo.
+  \item \textbf{Evaluaci\'on y an\'alisis:} En vez de forzar una explicaci\'on sobre un dato sospechoso, revisamos qué bloque de \texttt{stats.txt} estaba leyendo realmente el analizador. Result\'o que tomaba el cierre final del proceso, donde corr\'ia la suma de verificaci\'on en un solo hilo. Al leer de verdad solo la ROI, el \emph{speedup} subi\'o a 7.96 ($N=64$) y 7.97 ($N=128$). Esa correcci\'on tambi\'en cambi\'o la lectura de E6: confirm\'o que repartir el presupuesto en 8 n\'ucleos moderados (\texttt{C9}) aprovecha casi el 100\,\% del paralelismo de hilos sin ahogar los 4 MSHR de cada L1D.
+  \item \textbf{Qu\'e har\'ia distinto ante una herramienta nueva:} Antes de interpretar cualquier curva de escalamiento, incluir\'e una prueba de sanidad autom\'atica que verifique invariantes conocidos (por ejemplo, que el n\'umero de instrucciones sumado entre hilos coincida con el trabajo te\'orico del bucle $N^3$) para detectar de inmediato si el instrumento mide c\'odigo ajeno.
+  \item \textbf{Intervenci\'on en el bloque de Aprendizaje Continuo del video (Diapositiva 11, 0:38):} \emph{``Mi brecha era medir bien: la regi\'on de inter\'es y la lectura de estad\'isticas. Y ah\'i encontramos el error m\'as grave del proyecto. El analizador tomaba el bloque equivocado de estad\'isticas, que inclu\'ia la verificaci\'on posterior. Con ese error, ocho n\'ucleos daban un speedup de 5.74 y una fracci\'on serial de 0.055. Al corregirlo, el speedup subi\'o a 7.96. La lecci\'on: la fracci\'on serial es del programa que se mide, no del hardware.''}
+\end{enumerate}
+}
+
+\end{document}

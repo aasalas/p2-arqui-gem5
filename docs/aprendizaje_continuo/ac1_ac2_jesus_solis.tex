@@ -1,0 +1,170 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=1.30cm,top=1.15cm,bottom=1.20cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{headblue}{RGB}{24,58,108}
+\definecolor{rowgray}{RGB}{246,248,251}
+\definecolor{gapbg}{RGB}{255,246,232}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\pagestyle{plain}
+
+\begin{document}
+
+{\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
+{\footnotesize
+\begin{tabularx}{\textwidth}{@{}Y r@{}}
+{\normalsize\textbf{\color{headblue}Plan de Aprendizaje Individual (AC1) y Ficha de Vigilancia Tecnol\'ogica (AC2)}} &
+\textbf{EL4314 $\cdot$ II Semestre 2026} \\
+\textbf{Estudiante:} Jes\'us Sol\'is \quad ($\text{Carn\'e: } 2022201966 \cdot \texttt{emavendano@estudiantec.cr}$) &
+\textbf{Proyecto 2:} GEMM en \texttt{gem5} \\
+\textbf{Grupo:} Aar\'on Salas, Franco Rom\'an Vargas y Jes\'us Sol\'is \quad (\texttt{github.com/aasalas/p2-arqui-gem5}) &
+\textbf{Rol / Atributo:} E5 (Ruby) $\cdot$ AC1--AC2
+\end{tabularx}
+}
+\vspace{1pt}
+{\color{headblue}\rule{\textwidth}{0.8pt}}
+
+\vspace{-4pt}
+\subsection*{\small\color{headblue}1. Diagn\'ostico Inicial de Competencias (AC1)}
+\vspace{-4pt}
+{\footnotesize
+Escala al arrancar el proyecto: \textbf{0} = sin contacto previo; \textbf{1} = idea general de clase pero sin haberlo hecho andar en la herramienta; \textbf{2} = practica guiada en labs previos; \textbf{3} = manejo autonomo probado en otros proyectos. En naranja marco las \textbf{tres brechas prioritarias} que me propuse cerrar para mi rol en E5 y la reproducibilidad del repo.
+}
+
+\vspace{1pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{4.55cm} C{0.80cm} Y@{}}
+\toprule
+\textbf{\#} & \textbf{Competencia tecnica / transversal} & \textbf{Nivel} & \textbf{Justificacion directa al iniciar el proyecto} \\
+\midrule
+C1 & Programacion en C11, punteros y memoria dinamica & \textbf{2} & Ya habia trabajado punteros y validacion numerica en labs de C y en el Proyecto 1, pero me faltaba repasar reserva alineada (\texttt{aligned\_alloc}) a 64 bytes para cache. \\
+\rowcolor{rowgray}
+C2 & Entorno Linux, contenedores Docker y CLI de GitHub & \textbf{3} & Manejo bien Ubuntu, Docker y autenticacion SSH con \texttt{gh} para levantar contenedores y clonar repos privados sin trabarme en permisos. \\
+C3 & Trabajo con Git por ramas y \emph{Conventional Commits} & \textbf{2} & Uso ramas y commits seguido en GitHub (\texttt{JesusSolis-LN}), aunque debia acostumbrarme a integrar todo con \texttt{--no-ff} segun las reglas del equipo. \\
+\rowcolor{rowgray}
+C4 & Scripts de automatizacion y graficas (Bash, Python, \texttt{matplotlib}) & \textbf{2} & Puedo correr y ajustar scripts en Python y Bash, pero tenia que revisar detalles finos como saltos de linea (\texttt{CRLF} vs.\ \texttt{LF}) y tablas automaticas. \\
+C5 & Documentos tecnicos en \LaTeX{} formato IEEE (\texttt{IEEEtran}) & \textbf{2} & Compilo informes locales con \texttt{pdflatex} y \texttt{bibtex}; me faltaba practicar tablas insertadas desde scripts sin dejar cajas desbordadas. \\
+\rowcolor{rowgray}
+C6 & Pipeline fuera de orden (\texttt{O3}) y limites de ILP & \textbf{2} & Entendia ROB, renombrado y saltos por la teoria del curso, pero no habia medido en \texttt{stats.txt} cuando se llena la cola de cargas (\texttt{LQFull}). \\
+C7 & Jerarquia de cache, orden de bucles (\texttt{ikj} vs.\ \texttt{ijk}) y MSHR & \textbf{2} & Lo vimos en la practica de Semana 6 con \texttt{matmul.c}; faltaba ver como solo 4 MSHR en L1D frenan el procesador cuando la matriz crece. \\
+\rowcolor{rowgray}
+C8 & Hilos POSIX (\texttt{pthreads}) y ley de Amdahl & \textbf{2} & En el Lab 12 trabajamos hilos y vimos el efecto de compartir datos, pero no habia separado la creacion de hilos fuera de la ROI con barreras. \\
+\rowcolor{gapbg}
+\textbf{C9} & \textbf{[Brecha B2] Uso de \texttt{gem5} en modo SE, \texttt{m5ops} y desensamblado} & \textbf{1} & En Semana 6 solo corri un comando guiado; no sabia cruzar binarios AArch64 con \texttt{libm5.a} ni revisar en \texttt{objdump -d} que instrucciones entran en la ROI. \\
+\rowcolor{gapbg}
+\textbf{C10} & \textbf{[Brecha B3] Vectores de ancho variable (ARMv8-A SVE con ACLE)} & \textbf{1} & Conocia SIMD fijo tipo AVX2, pero nunca habia leido intrinsecos predicados (\texttt{svwhilelt\_b32}, \texttt{svmla\_f32\_x}) ni probado \texttt{sve\_vl\_se} de 128 a 1024 bits. \\
+C11 & Comparacion costo--rendimiento y frontera de Pareto (E6) & \textbf{2} & La formula de costo es clara, pero tocaba comprobar con corridas reales por que muchos nucleos medianos (C9) le ganan a pocos grandes (C1, C2). \\
+\rowcolor{gapbg}
+\textbf{C12} & \textbf{[Brecha B1] Coherencia en \texttt{gem5} Ruby (\texttt{MESI} vs.\ \texttt{MOESI}) y \emph{false sharing}} & \textbf{1} & Sabia los estados MESI y MOESI en papel por Semana 13, pero cero experiencia corriendo Ruby, eligiendo protocolo en un mismo binario o leyendo contadores SLICC. \\
+\bottomrule
+\end{tabularx}
+}
+
+\vspace{-2pt}
+\subsection*{\small\color{headblue}2. Priorizaci\'on de Tres Brechas y Plan de Acci\'on (AC1)}
+\vspace{-4pt}
+{\footnotesize
+Escogi estas tres brechas porque pegan directo con mi parte del proyecto (liderar E5 de coherencia y asegurar que todo sea reproducible desde otra maquina):
+}
+
+\vspace{1pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}C{0.55cm} L{3.05cm} L{4.65cm} Y C{1.65cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Brecha priorizada} & \textbf{Meta concreta y medible} & \textbf{Como cerrarla y como verificar} & \textbf{Fecha meta} \\
+\midrule
+\textbf{B1} & \textbf{C12:} Coherencia Ruby (\texttt{MESI\_Two\_Level} vs.\ \texttt{MOESI\_CMP\_directory}) y falso compartido ($1 \to 3$) & Correr en Docker+\texttt{gem5} las pruebas de \textbf{E5} (\texttt{nopad}/\texttt{pad} con 2, 4 y 8 nucleos y GEMM $N=64$), verificar como se cuentan las invalidaciones reales (\texttt{Inv} + \texttt{Fwd\_GETX}) sin duplicar subtotales y explicar los datos en el video. & \textbf{[E1] Lectura base + [E2] Corridas comparadas:} revisar Nagarajan \emph{et al.} (2020) y \texttt{configs/se\_ruby.py}; comparar mis propios \texttt{stats.txt} contra \texttt{results/e5/} mirando mensajes, latencia y \texttt{Use\_Timeout}. & \textbf{22-11-2026} \\
+\rowcolor{rowgray}
+\textbf{B2} & \textbf{C9:} Entorno \texttt{gem5} SE en Docker, ROI limpia y desensamblado AArch64 ($1 \to 3$) & Dejar andando \texttt{make check}, \texttt{make all} y \texttt{make disasm} localmente, confirmar que en la ROI escalar no se cuele SIMD y que SVE use \texttt{whilelt}/\texttt{fmad}, y arreglar el salto \texttt{LF} en \texttt{parse\_stats.py}. & \textbf{[E4] Automatizacion + [E2] Revision directa:} montar \texttt{ghcr.io/gem5/devcontainer:v26-0} con wrappers locales, leer \texttt{bin/gemm\_scalar.s} y \texttt{gemm\_sve.s} entre \texttt{m5\_reset\_stats} y \texttt{m5\_dump\_stats}, y probar un clon limpio. & \textbf{19-11-2026} \\
+\textbf{B3} & \textbf{C10:} Vectores ARMv8-A SVE y techo de memoria ($1 \to 3$) & Re-simular candidatas clave de E6 (\texttt{C3}, \texttt{C9}) revisando \texttt{vl\_bits} en \texttt{sim.log} y \texttt{sve\_vl\_se} en \texttt{config.ini}, para conectar los 4 MSHR de L1D y la LQ de 32 entradas con las conclusiones finales. & \textbf{[E1] Guia ACLE + [E3] IA verificada:} cruzar \texttt{src/common.h} con Stephens \emph{et al.} (2017); cualquier duda consultada a la IA se comprueba corriendo el simulador y leyendo el archivo real. & \textbf{25-11-2026} \\
+\bottomrule
+\end{tabularx}
+}
+
+\newpage
+{\color{headblue}\rule{\textwidth}{1.2pt}}\vspace{1pt}
+\subsection*{\small\color{headblue}3. Ficha de Vigilancia Tecnol\'ogica y Recursos de Aprendizaje (AC2)}
+\vspace{-4pt}
+{\footnotesize
+Reviso \textbf{tres tecnologias actuales} ligadas a coherencia en multiprocesadores, vectores escalables y simulacion en contenedores, mas \textbf{dos recursos concretos} que usamos en el proyecto.
+}
+
+\vspace{2pt}
+{\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.09}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimension} & \textbf{Tecnologia Emergente 1: Coherencia por Directorio Escalable (MOESI, AMBA 5 CHI y CXL.cache)} \\
+\midrule
+\textbf{?`Que es?} & El paso de buses con \emph{snooping} a redes en chip con directorio distribuido y estados para compartir bloques sucios (\emph{Owned} en MOESI, o \emph{SharedDirty} en \textbf{Arm AMBA 5 CHI}, llevado fuera del chip con \textbf{CXL.cache}). \\
+\rowcolor{rowgray}
+\textbf{?`Por que importa?} & Cuando un procesador pasa de pocos nucleos a muchos, mandar invalidaciones a todos satura el bus. Con directorio solo se avisa a quienes tienen copia, y se evita bajar a DRAM en cada lectura compartida. \\
+\textbf{Aporte a mi aprendizaje} & Me ayudo a aterrizar \textbf{E5}: entender que hace distinto \texttt{MOESI\_CMP\_directory} frente a \texttt{MESI\_Two\_Level}, por que separar los contadores a 64\,B (\texttt{pad}) quita el rebote de lineas de raiz, y ver en los datos que la mejora del 20\,\% de MOESI en \texttt{nopad} venia de retener la linea (\texttt{Use\_Timeout}) y no del estado \emph{Owned}. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [1] V.~Nagarajan, D.~J.~Sorin, M.~D.~Hill y D.~A.~Wood, \emph{A Primer on Memory Consistency and Cache Coherence}, 2nd~ed., Springer, 2020. \newline
+[2] Arm Ltd., \emph{AMBA 5 CHI Architecture Specification}, IHI~0050G, 2024; y CXL Consortium, \emph{Compute Express Link Specification 3.1}, 2024. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimension} & \textbf{Tecnologia Emergente 2: Vectores y Matrices de Ancho Variable (ARM SVE/SME y RISC-V RVV 1.0)} \\
+\midrule
+\textbf{?`Que es?} & Extensiones vectoriales donde el binario no asume un tamano fijo de registro: \textbf{ARM SVE/SVE2} usa predicados por carril (\texttt{P0--P15}) y evoluciona a bloques 2D en \textbf{SME}, mientras \textbf{RISC-V RVV 1.0} ajusta la longitud activa con \texttt{vsetvli} y agrupa registros con \texttt{LMUL}. \\
+\rowcolor{rowgray}
+\textbf{?`Por que importa?} & En inferencia en el borde hay chips pequenos de 128 bits y otros mas grandes; compilar un solo binario que escale solo ahorra mantener varias versiones, y las extensiones matriciales nuevas reducen cuantas lecturas pide la cache por cada FMA. \\
+\textbf{Aporte a mi aprendizaje} & Me sirvio para leer el ensamblador de \texttt{bin/gemm\_sve.s} (\texttt{whilelt}, \texttt{ld1w}, \texttt{fmad}, \texttt{st1w}) y entender por que en E3 pasar de 512 a 1024 bits casi no gana nada cuando la matriz ya no cabe en L1D y se llenan los 4 MSHR. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [3] N.~Stephens \emph{et al.}, ``The ARM Scalable Vector Extension,'' \emph{IEEE Micro}, vol.~37, no.~2, pp.~26--39, 2017. \newline
+[4] RISC-V International, \emph{RISC-V ``V'' Vector Extension Specification v1.0}, \texttt{riscv/riscv-v-spec}; y Arm Ltd., \emph{Arm C Language Extensions (ACLE)}, \texttt{ARM-software/acle}. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Dimension} & \textbf{Tecnologia Emergente 3: Binario Unificado \texttt{ALL} en \texttt{gem5} v24+ y Contenedores Listos} \\
+\midrule
+\textbf{?`Que es?} & El cambio reciente en \texttt{gem5} para meter varias ISAs y varios protocolos Ruby (\texttt{PROTOCOL=MULTIPLE}) dentro de un solo binario precompilado en la imagen oficial \texttt{ghcr.io/gem5/devcontainer}, en vez de compilar un ejecutable de una hora por cada protocolo. \\
+\rowcolor{rowgray}
+\textbf{?`Por que importa?} & En compus de 7 u 8\,GB de RAM compilar \texttt{gem5} desde cero se queda sin memoria. Usar la imagen oficial deja a todo el grupo en la misma version exacta (\texttt{24.1.0.1}), aunque obliga a seleccionar el protocolo Ruby con un script puente. \\
+\textbf{Aporte a mi aprendizaje} & Explica directo como trabaja \texttt{configs/se\_ruby.py} para alternar MESI y MOESI en el mismo binario, por que hubo que cubrir \texttt{\_\_clone3} en \texttt{src/common.h} y como pude reproducir las corridas de E5 y E6 en mi propia maquina en menos de un minuto. \\
+\rowcolor{rowgray}
+\textbf{Fuentes citadas} & [5] gem5 Project, \emph{gem5 Release Notes \& Blog (Multiple Ruby Protocols in ALL Build)}, \texttt{https://www.gem5.org/blog/}, 2024--2026. \newline
+[6] J.~Lowe-Power \emph{et al.}, \emph{The gem5 Simulator: Version 20.0+} y documentacion oficial de Ruby y \texttt{m5ops} (\texttt{gem5.org/documentation/}). \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.55cm} Y@{}}
+\toprule
+\textbf{Recurso} & \textbf{Recursos de Aprendizaje Usados para Cerrar B1--B3} \\
+\midrule
+\textbf{R1: \emph{Learning gem5} (Parte III) y Nagarajan \emph{et al.} (2020)} & Me permitieron conectar la teoria de estados \texttt{M, O, E, S, I} de clase con los nombres reales de eventos en \texttt{stats.txt}, evitando sumar dos veces subtotales de invalidaciones. \\
+\rowcolor{rowgray}
+\textbf{R2: Contenedor Docker de \texttt{gem5} + \texttt{objdump} e IA verificada} & Levante la imagen oficial en local con wrappers en \texttt{/usr/local/bin/}, revise el desensamblado con \texttt{make disasm} y use consultas puntuales a IA siempre comprobando el resultado contra una corrida real en consola. \\
+\bottomrule
+\end{tabularx}
+}
+
+\end{document}

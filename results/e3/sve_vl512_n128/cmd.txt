@@ -1,0 +1,1 @@
+gem5 -d /workspaces/p2-arqui-gem5/results/e3/sve_vl512_n128 /workspaces/p2-arqui-gem5/gem5/configs/deprecated/example/se.py --cpu-type=ArmO3CPU -n 1 --sys-clock=2GHz --cpu-clock=2GHz --caches --l2cache --l1i_size=32kB --l1d_size=32kB --l2_size=256kB --cacheline_size=64 --param system.cpu\[:\].isa\[:\].sve_vl_se=4 -c /workspaces/p2-arqui-gem5/bin/gemm_sve -o 128 

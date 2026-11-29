@@ -1,0 +1,27 @@
+# Bitacora Individual de Aprendizaje Continuo (AC3) — Jesus Solis
+
+- **Estudiante:** Jesús Solís (Carné: `2022201966`, `emavendano@estudiantec.cr`)
+- **GitHub:** `JesusSolis-LN` (`emanuelsolis487@gmail.com`)
+- **Curso:** EL4314 Arquitectura de Computadores, II Semestre 2026
+- **Proyecto 2:** Arquitecturas paralelas para la multiplicación de matrices en `gem5`
+- **Versión PDF compilada:** [`bitacora_ac3_jesus_solis.pdf`](bitacora_ac3_jesus_solis.pdf) (generada desde [`bitacora_ac3_jesus_solis.tex`](bitacora_ac3_jesus_solis.tex))
+
+## Estrategias de aprendizaje usadas ($\ge 3$ tipos distintos en AC3)
+
+1. **`[E1]` Lectura directa de literatura y documentacion base:** capitulos de coherencia en *Nagarajan et al. (2020)*, guia de Ruby/SLICC en `gem5` y contraste con el material de Semana 13 del curso.
+2. **`[E2]` Pruebas diferenciales y verificacion en simulador:** compilacion local (`make check`, `make all`, `make disasm`), lectura de ensamblador en `bin/*.s` y corridas propias en Docker + `gem5 24.1.0.1` revisando `stats.txt`.
+3. **`[E3]` Apoyo con IA generativa auditada:** consultas puntuales a Gemini para destrabar configuracion o scripts, con la regla de no dar por bueno ningun dato sin correr el comando en mi terminal.
+4. **`[E4]` Automatizacion y orden de reproducibilidad:** wrappers locales sobre el contenedor oficial, arreglo de saltos de linea en Python, prueba desde clon limpio e integracion por ramas con `--no-ff`.
+
+---
+
+## Registro semanal de aprendizaje
+
+| Fecha / Semana | Brecha / Competencia | Estrategia | Accion ejecutada | Tiempo | Resultado y verificacion real | Evidencia en el repositorio |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| **16-11-2026** (Sem. 1) | **`B2`** (`C2`, `C9`: Docker + `gem5` SE) | `[E4]` Automatizacion + `[E2]` Pruebas de humo | Instalacion de Docker, descarga de `ghcr.io/gem5/devcontainer:v26-0`, wrappers en `/usr/local/bin/`, corrida de `setup_env.sh` (`gem5 24.1.0.1` y `libm5.a`), `make check` y `make all`. | 2.0 h | Pasaron los 4 programas nativos (`N=16`, `max_err=4.501e-07`), los 5 binarios AArch64 y 4 pruebas cortas en `gem5` (escalar, SVE, multihilo y Ruby MESI) dejando 2 bloques limpios en `stats.txt`. | `scripts/setup_env.sh`, `Makefile`; rama `desarrollo-jesus`. |
+| **16-11-2026** (Sem. 1) | **`B2`**, `C3`, `C4` (Auditoria y `objdump`) | `[E3]` IA auditada + `[E2]` Revision de ensamblador | Revision del repo contra el HTML: arreglo de `lineterminator="\n"` en `parse_stats.py`, ajuste a `81` corridas reales en `TODO.md`, correccion `LQFull` en plantilla AC4 y chequeo con `make disasm`. | 2.0 h | Al correr `parse_stats.py --all` ya no salen cambios falsos por `CRLF`. En la ROI de `gemm_scalar.s` solo quedan `fmul`/`fadd` escalares y en `gemm_sve.s` salen `whilelt`, `ld1w`, `fmad` y `st1w`. | Commits `40e934d`, `b72a2f3` (merge `2ec828f`), `934f702` (`6d1f0d6`); `docs/verificacion_desensamblado.md`. |
+| **16-11-2026** (Sem. 1) | **`B1–B3`** (`AC1`, `AC2`, `C5`) | `[E1]` Lectura base + `[E3]` IA auditada | Armado de matriz inicial de 12 competencias, 3 brechas `B1–B3`, ficha AC2 (CHI/CXL.cache, SVE vs. RVV 1.0, build `ALL` de `gem5`), arreglo de mi correo en `main.tex` y plan de trabajo. | 1.5 h | `ac1_ac2_jesus_solis.pdf` quedo en 2 paginas sin warnings y `informe_p2_gem5.pdf` en 6 paginas con `emavendano@estudiantec.cr`. Subida rama `origin/desarrollo-jesus`. | Commits `fee18e8` (`7ffc5c9`), `0049e61` (`5bb2fdd`), `46760eb` (`b09a48b`); `docs/plan_trabajo_jesus.md`. |
+| **19-11-2026** (Sem. 2) | **`B1`**, **`B3`** (`C12`, `C10`: Ruby E5 y muestra E6) | `[E2]` Corridas comparadas + `[E1]` Contadores SLICC | Re-simulacion en `/tmp/jesus_verify` de 8 corridas clave de E5 (`false_sharing` `nopad`/`pad` en 4 y 8 nucleos, `gemm_omp` $N=64$ en MESI y MOESI) y 2 de E6 (`C3`, `C9`) en `56.2 s`. | 2.0 h | Las 10 corridas dieron 2 bloques ROI. E5 calzo en `0.00–0.01 %` y E6 en `<= 0.45 %` (cambia un poco por el largo de `argv[0]` en la pila SE). Se comprobo `Use_Timeout` en MOESI (`57159` y `114322`) y que `Inv + Fwd_GETX` evita duplicar subtotales. | Commits `289c1e2`, `650584f` (merge `2158734`); `docs/verificacion_e5_e6.md` y captura PNG. |
+| **24-11-2026** (Sem. 3) | **`B1`**, `C11` (Analisis E5, fallo MOESI y defensa) | `[E1]` Contraste con curso + `[E2]` Revision de logs | Revision a fondo del fallo de `MOESI_CMP_directory` con GEMM $N=128$ (`NetDest::count` al reemplazar en L2 de 256 kB) y contraste de mis bloques del guion (Diap. 7, 8, 11 y 12) contra `e5.tex` y `e6.tex`. | 2.0 h | Se verifico que en GEMM ($N=64$) MESI y MOESI empatan en `0.069 ms` con 8 nucleos porque cada hilo escribe filas distintas, mientras en `nopad` MESI sube $11\times$ (`400052` invalidaciones) y MOESI $8.8\times$. | `results/e5/e5_summary.csv`, `report/tables/e5.tex` y `report/guion_video_p2_gem5.md`. |
+| **29-11-2026** (Sem. 4) | Cierre repo, clon limpio y **`AC4`** | `[E4]` Clon limpio + `[E1]` Ciclo de Gibbs | Integracion de `make_presentation.py`, guion y `.pptx` al repo, prueba completa de reproduccion desde clon limpio en `/tmp` y cierre de mi reflexion individual `AC4` (1 pagina). | 2.5 h | En un clon limpio `make check`, `parse_stats.py --all`, `make_tables.py --all` y `plot_results.py --all` regeneran todo sin errores. Compilado `ac4_reflexion_jesus_solis.pdf` cerrando `B1–B3` en nivel 3. | `scripts/make_presentation.py`, `report/presentacion_p2_gem5.pptx` y `ac4_reflexion_jesus_solis.pdf`. |

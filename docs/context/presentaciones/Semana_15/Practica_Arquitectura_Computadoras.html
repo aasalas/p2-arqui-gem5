@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica de Arquitectura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f6f4ef; --paper:#fffdf8; --ink:#1d2328; --muted:#5d6670; --line:#e2ddd2;
+  --accent:#0f5e66; --accent-soft:#e3efee; --t:#7a4b12; --t-soft:#f6ead8; --p:#1f4e8c; --p-soft:#e2ebf7;
+  --code:#f1eee6; --sol:#f8faf8; --shadow:0 1px 0 rgba(0,0,0,.03);
+  --gA:#cfe3e1; --gB:#f1dcc0; --gC:#d6dff0; --gD:#e6d5e8; --gidle:#eee;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#14181b; --paper:#1b2024; --ink:#e6e8ea; --muted:#9aa4ad; --line:#2c3439;
+  --accent:#5cc2c9; --accent-soft:#1f3436; --t:#e5b56f; --t-soft:#3a2e1d; --p:#8db6ee; --p-soft:#1e2c40;
+  --code:#232a2f; --sol:#192024; --gA:#24494b; --gB:#4e3c22; --gC:#2a3a57; --gD:#45304a; --gidle:#2a2f33;
+} }
+:root[data-theme="dark"] {
+  --bg:#14181b; --paper:#1b2024; --ink:#e6e8ea; --muted:#9aa4ad; --line:#2c3439;
+  --accent:#5cc2c9; --accent-soft:#1f3436; --t:#e5b56f; --t-soft:#3a2e1d; --p:#8db6ee; --p-soft:#1e2c40;
+  --code:#232a2f; --sol:#192024; --gA:#24494b; --gB:#4e3c22; --gC:#2a3a57; --gD:#45304a; --gidle:#2a2f33;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+.wrap { max-width:900px; margin:0 auto; padding:0 16px; }
+.hero { padding:56px 0 28px; border-bottom:1px solid var(--line); }
+.kicker { font:500 13px/1 "IBM Plex Mono", monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+h1 { font:700 clamp(30px,5vw,46px)/1.1 "Source Serif 4", Georgia, serif; margin:12px 0 14px; letter-spacing:-.01em; }
+.lede { color:var(--muted); max-width:62ch; margin:0 0 20px; }
+.stats { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:14px; color:var(--muted); }
+.stats b { color:var(--ink); font-weight:600; }
+.toc { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; margin:28px 0 8px; }
+.toc-i { display:grid; grid-template-columns:28px 1fr; gap:0 10px; padding:10px 12px; background:var(--paper); border:1px solid var(--line); border-radius:8px; text-decoration:none; color:inherit; }
+.toc-i:hover { border-color:var(--accent); }
+.toc-i b { grid-row:span 2; font:700 18px/1.4 "Source Serif 4", serif; color:var(--accent); }
+.toc-i span { font-weight:500; font-size:15px; }
+.toc-i em { font-style:normal; font-size:12.5px; color:var(--muted); }
+.bar { position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(6px); border-bottom:1px solid var(--line); }
+.bar .wrap { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:10px; padding-bottom:10px; }
+.chip, .btn { font:500 13px/1 "IBM Plex Sans", sans-serif; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:999px; padding:7px 11px; cursor:pointer; }
+.chip.on { background:var(--accent); border-color:var(--accent); color:var(--paper); }
+.sep { width:1px; height:22px; background:var(--line); margin:0 4px; }
+.btn { border-radius:6px; }
+.btn:hover, .chip:hover { border-color:var(--accent); }
+.grow { flex:1; }
+.count { font-size:13px; color:var(--muted); }
+.sec { padding:36px 0 8px; }
+.sec-h { display:flex; gap:14px; align-items:flex-start; margin-bottom:16px; }
+.sec-code { font:700 30px/1 "Source Serif 4", serif; color:var(--paper); background:var(--accent); width:46px; height:46px; display:grid; place-items:center; border-radius:8px; flex:none; }
+.sec-h h2 { font:700 24px/1.2 "Source Serif 4", serif; margin:2px 0 4px; }
+.sec-h p { margin:0; color:var(--muted); font-size:14px; }
+.ex { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px 20px 14px; margin:0 0 14px; box-shadow:var(--shadow); }
+.ex-h { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:10px; }
+.num { font:700 15px/1 "IBM Plex Mono", monospace; min-width:34px; height:28px; padding:0 6px; display:grid; place-items:center; border-radius:6px; background:var(--ink); color:var(--paper); }
+.tag { font:500 12px/1 "IBM Plex Sans", sans-serif; padding:5px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:.05em; }
+.tag-T { color:var(--t); background:var(--t-soft); }
+.tag-P { color:var(--p); background:var(--p-soft); }
+.dif { display:inline-flex; gap:3px; }
+.dif i { width:8px; height:8px; border-radius:50%; border:1.5px solid var(--muted); }
+.dif i.on { background:var(--muted); }
+.ref { margin-left:auto; font-size:12.5px; color:var(--muted); }
+.q { overflow-wrap:anywhere; }
+.q > :first-child { margin-top:0; }
+code { font:14px/1.5 "IBM Plex Mono", ui-monospace, monospace; background:var(--code); padding:1px 5px; border-radius:4px; }
+pre { background:var(--code); border-radius:8px; padding:12px 14px; overflow-x:auto; margin:10px 0; }
+pre code { background:none; padding:0; font-size:13.5px; white-space:pre; }
+.tbl { border-collapse:collapse; margin:10px 0; font-size:14px; display:block; overflow-x:auto; max-width:100%; }
+.tbl th, .tbl td { border:1px solid var(--line); padding:5px 12px; text-align:center; }
+.tbl th { background:var(--code); font-weight:600; }
+.sol { margin-top:12px; border-top:1px dashed var(--line); padding-top:8px; }
+.sol summary { cursor:pointer; font-weight:600; font-size:14px; color:var(--accent); list-style:none; display:inline-flex; align-items:center; gap:8px; padding:4px 0; }
+.sol summary::-webkit-details-marker { display:none; }
+.sol summary::before { content:"+"; font:600 16px/1 "IBM Plex Mono", monospace; width:20px; height:20px; display:grid; place-items:center; border:1.5px solid currentColor; border-radius:4px; }
+.sol[open] summary::before { content:"−"; }
+.sol-b { background:var(--sol); border-left:3px solid var(--accent); border-radius:0 8px 8px 0; padding:4px 16px 4px 4px; margin-top:8px; }
+.steps { padding-left:28px; margin:10px 0; }
+.steps > li { margin:6px 0; padding-left:2px; }
+.steps > li::marker { font:600 13px "IBM Plex Mono", monospace; color:var(--accent); }
+.steps.nomark { list-style:none; padding-left:8px; }
+.steps ul { padding-left:18px; }
+.gantt { position:relative; display:flex; margin:12px 0 26px; border:1px solid var(--line); border-radius:4px; height:34px; }
+.g-seg { position:relative; display:grid; place-items:center; font:600 13px "IBM Plex Mono", monospace; border-right:1px solid var(--paper); }
+.g-seg em, .g-end { position:absolute; bottom:-20px; left:-4px; font:400 11px "IBM Plex Mono", monospace; font-style:normal; color:var(--muted); }
+.g-end { left:auto; right:-4px; }
+.g-A { background:var(--gA); } .g-B { background:var(--gB); } .g-C { background:var(--gC); } .g-D { background:var(--gD); } .g-idle { background:var(--gidle); }
+.hidden { display:none !important; }
+footer { padding:36px 0 60px; color:var(--muted); font-size:13.5px; border-top:1px solid var(--line); margin-top:30px; }
+@media (max-width:600px) {
+  .ex { padding:14px 14px 10px; } .ref { margin-left:0; width:100%; } .sep { display:none; } .bar { position:static; } .hero { padding-top:36px; }
+}
+@media print {
+  .bar, .toc { display:none; } body { background:#fff; } .ex { break-inside:avoid; box-shadow:none; }
+  .sol:not([open]) { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap hero">
+  <div class="kicker">Arquitectura de Computadoras · Práctica</div>
+  <h1>Práctica integral: del ISA a los multiprocesadores</h1>
+  <p class="lede">90 ejercicios con solución paso a paso basados en las notas de clase (introducción, ISA y ensambladores), los capítulos 6 a 12 del libro de arquitectura de computadoras (Schaum) y el capítulo 2 del libro de sistemas operativos (Schaum, administración de procesos). Intente cada ejercicio antes de abrir su solución.</p>
+  <div class="stats"><span><b>90</b> ejercicios</span><span><b>26</b> teóricos</span><span><b>64</b> prácticos</span><span>Dificultad: ●○○ básica · ●●○ media · ●●● avanzada</span></div>
+  <nav class="toc"><a class="toc-i" href="#sec-A" data-sec="A"><b>A</b><span>Introducción, ISA y ensambladores</span><em>Notas de clase («main») · ej. 1–12</em></a><a class="toc-i" href="#sec-B" data-sec="B"><b>B</b><span>Segmentación (pipelining)</span><em>Arquitectura · cap. 6 · ej. 13–23</em></a><a class="toc-i" href="#sec-C" data-sec="C"><b>C</b><span>Paralelismo a nivel de instrucción</span><em>Arquitectura · cap. 7 · ej. 24–33</em></a><a class="toc-i" href="#sec-D" data-sec="D"><b>D</b><span>Sistemas de memoria</span><em>Arquitectura · cap. 8 · ej. 34–42</em></a><a class="toc-i" href="#sec-E" data-sec="E"><b>E</b><span>Memorias caché</span><em>Arquitectura · cap. 9 · ej. 43–54</em></a><a class="toc-i" href="#sec-F" data-sec="F"><b>F</b><span>Memoria virtual</span><em>Arquitectura · cap. 10 · ej. 55–64</em></a><a class="toc-i" href="#sec-G" data-sec="G"><b>G</b><span>Entrada/Salida</span><em>Arquitectura · cap. 11 · ej. 65–72</em></a><a class="toc-i" href="#sec-H" data-sec="H"><b>H</b><span>Multiprocesadores</span><em>Arquitectura · cap. 12 · ej. 73–80</em></a><a class="toc-i" href="#sec-I" data-sec="I"><b>I</b><span>Administración de procesos</span><em>Sistemas Operativos · cap. 2 · ej. 81–90</em></a></nav>
+</div>
+<div class="bar"><div class="wrap">
+  <button class="chip on" data-f="all">Todas</button><button class="chip" data-f="A">A</button><button class="chip" data-f="B">B</button><button class="chip" data-f="C">C</button><button class="chip" data-f="D">D</button><button class="chip" data-f="E">E</button><button class="chip" data-f="F">F</button><button class="chip" data-f="G">G</button><button class="chip" data-f="H">H</button><button class="chip" data-f="I">I</button><span class="sep"></span>
+  <button class="chip on" data-t="all">Todos</button><button class="chip" data-t="T">Teóricos</button><button class="chip" data-t="P">Prácticos</button>
+  <span class="grow"></span><span class="count" id="count">90 visibles</span>
+  <button class="btn" id="toggle">Mostrar soluciones</button><button class="btn" id="theme" title="Cambiar tema claro/oscuro">Tema</button>
+</div></div>
+<main class="wrap">
+<section class="sec" id="sec-A" data-sec="A">
+<div class="sec-h"><span class="sec-code">A</span><div><h2>Introducción, ISA y ensambladores</h2><p>Notas de clase («main») · ejercicios 1–12</p></div></div>
+<article class="ex" id="ej1" data-sec="A" data-tipo="T">
+  <header class="ex-h"><span class="num">1</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Notas de clase §1.6.3</span></header>
+  <div class="q">Explique la diferencia entre <b>arquitectura</b> y <b>micro-arquitectura (organización)</b> de una computadora. Dé dos ejemplos de cada una y explique por qué un procesador Intel y uno AMD pueden ejecutar el mismo binario y aun así tener rendimientos muy distintos.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Arquitectura (ISA):</b> son los atributos visibles para el programador, que afectan directamente cómo se ejecutan los programas: conjunto de instrucciones, códigos de operación, registros, efecto de cada instrucción sobre registros y memoria, modos de direccionamiento. Ejemplos: x86, RISC-V, ARM, MIPS, OpenRISC.</li>
+<li><b>Micro-arquitectura:</b> características de hardware que influyen en el rendimiento pero <i>no</i> son visibles al programador: profundidad del <i>pipeline</i>, tamaño de cachés, implementación del sumador de la ALU, protocolos internos de buses, frecuencia de reloj. Ejemplos: generaciones sucesivas de x86 (p. ej. dos núcleos de Intel de distinta generación), o un núcleo Intel frente a uno AMD contemporáneo.</li>
+<li><b>Mismo binario, distinto rendimiento:</b> como ambos implementan la misma ISA x86, el código máquina es válido en los dos. Pero cada fabricante implementa la ISA con una micro-arquitectura distinta (número de etapas, ancho superescalar, cachés, predictor de saltos, frecuencia, consumo), lo que cambia el tiempo de ejecución, la potencia y la temperatura sin cambiar el resultado del programa.</li>
+</ol></div></details>
+</article><article class="ex" id="ej2" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">2</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Notas de clase §1.2, Tabla 1</span></header>
+  <div class="q">Considere la máquina de Turing de la Tabla 1 de las notas (estados Q={A,B,C,H}, alfabeto Γ={0,1,K}, blanco K, estado inicial A, parada H):
+<table class="tbl"><tr><th>Estado</th><th>Lee</th><th>Escribe</th><th>Mueve</th><th>Siguiente</th></tr>
+<tr><td>A</td><td>0</td><td>0</td><td>D</td><td>A</td></tr><tr><td>A</td><td>1</td><td>1</td><td>D</td><td>A</td></tr><tr><td>A</td><td>K</td><td>0</td><td>D</td><td>B</td></tr>
+<tr><td>B</td><td>0/1/K</td><td>0</td><td>D</td><td>C</td></tr><tr><td>C</td><td>0/1/K</td><td>1</td><td>D</td><td>H</td></tr></table>
+a) Simule la máquina para la cinta inicial <code>1 0 1 K K K …</code> con la cabeza sobre el primer símbolo. b) ¿Qué número representa la cinta al final? c) ¿Cuántas transiciones realiza para una entrada de <i>n</i> bits?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Simulación</b> (la cabeza avanza una celda a la derecha en cada paso):
+<pre><code>Paso  Estado  Lee  Escribe  Cinta resultante
+ 1      A      1      1      1 0 1 K K K   → A
+ 2      A      0      0      1 0 1 K K K   → A
+ 3      A      1      1      1 0 1 K K K   → A
+ 4      A      K      0      1 0 1 0 K K   → B
+ 5      B      K      0      1 0 1 0 0 K   → C
+ 6      C      K      1      1 0 1 0 0 1   → H (parada)</code></pre></li>
+<li><b>Resultado:</b> la cinta contiene <code>101001</code>₂ = 41. La entrada era 101₂ = 5, y 8·5 + 1 = 41 ✓. Añadir tres dígitos a la derecha equivale a desplazar 3 posiciones a la izquierda (×8), y el último 1 suma 1.</li>
+<li><b>Número de transiciones:</b> el estado A recorre los <i>n</i> bits (n transiciones), luego hay una transición en A al encontrar K, una en B y una en C: <b>n + 3</b> transiciones.</li>
+</ol></div></details>
+</article><article class="ex" id="ej3" data-sec="A" data-tipo="T">
+  <header class="ex-h"><span class="num">3</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Notas de clase §1.2, §1.4, §1.5</span></header>
+  <div class="q">a) ¿Qué significa que un lenguaje o conjunto de instrucciones sea <b>Turing-completo</b>? ¿Por qué se dice que casi todos los lenguajes lo son "si se ignoran las limitaciones de memoria"? b) Describa qué ocurre desde que se enciende la computadora hasta que el sistema operativo toma el control (BIOS/UEFI). c) Enumere cuatro funciones del sistema operativo.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Turing-completo:</b> capaz de simular una máquina de Turing; por tanto puede expresar cualquier cómputo que una computadora pueda realizar. La máquina de Turing supone una cinta <i>infinita</i>; las computadoras reales tienen memoria finita, por eso la equivalencia es válida solo si se ignora ese límite.</li>
+<li><b>Arranque:</b> al encender, el procesador salta a una dirección por defecto donde está la primera instrucción, que lleva a ejecutar el BIOS (o su reemplazo moderno UEFI). Este inicializa y prueba el hardware básico de la tarjeta madre y carga un gestor de arranque o el sistema operativo desde almacenamiento masivo. Luego el SO usa sus propios controladores (<i>drivers</i>) y ya no depende del BIOS. UEFI añade ventajas como mayor capacidad de manejo de memoria, pero cumple la misma función.</li>
+<li><b>Funciones del SO</b> (cualesquiera cuatro): administración de recursos (hilos, tiempo de CPU, memoria), apoyo a la creación de programas (editores, depuradores), ejecución de programas (carga en memoria, inicialización de E/S), acceso a E/S abstrayendo protocolos de cada dispositivo, acceso controlado a archivos, detección y manejo de errores, medición de rendimiento.</li>
+</ol></div></details>
+</article><article class="ex" id="ej4" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">4</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Notas de clase §1.6.1</span></header>
+  <div class="q">Un estudiante compila <code>prog.c</code> (que usa <code>sqrt()</code> de la biblioteca matemática) con los siguientes comandos de gcc:
+<pre><code>gcc -E prog.c -o prog.i
+gcc -S prog.i -o prog.s
+gcc -c prog.s -o prog.o
+gcc prog.o -lm -o prog</code></pre>
+a) Asocie cada comando con una de las cuatro etapas de compilación y describa el contenido del archivo generado. b) ¿En qué etapa se detecta cada error?: (i) <code>fatal error: miheader.h: No such file</code>; (ii) falta un punto y coma; (iii) <code>undefined reference to 'sqrt'</code> (se olvidó <code>-lm</code>). c) ¿Qué diferencia habría si <code>libm</code> se enlaza estática o dinámicamente?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Etapas:</b>
+<ul><li><code>-E</code> → <b>pre-procesamiento</b>: <code>prog.i</code> es C "plano": directivas <code>#include</code>/<code>#define</code> expandidas, comentarios eliminados, líneas continuadas unidas.</li>
+<li><code>-S</code> → <b>compilación</b>: <code>prog.s</code> es lenguaje ensamblador legible, específico de la arquitectura destino.</li>
+<li><code>-c</code> → <b>ensamblaje (montaje)</b>: <code>prog.o</code> es código objeto binario (instrucciones de máquina) con referencias externas aún sin resolver.</li>
+<li>sin opción → <b>enlace (linking)</b>: <code>prog</code> es el ejecutable final, con las referencias a bibliotecas resueltas.</li></ul></li>
+<li><b>Errores:</b> (i) pre-procesador (no encuentra el archivo del <code>#include</code>); (ii) compilación (error de sintaxis al traducir C a ensamblador); (iii) enlace (el <i>linker</i> no encuentra el código de <code>sqrt</code>).</li>
+<li><b>Estática vs dinámica:</b> con biblioteca estática el código de <code>sqrt</code> se copia dentro del ejecutable (más grande, autónomo). Con biblioteca dinámica el ejecutable solo guarda una referencia; la biblioteca se carga en memoria principal y es compartida por todos los programas que la usan.</li>
+</ol></div></details>
+</article><article class="ex" id="ej5" data-sec="A" data-tipo="T">
+  <header class="ex-h"><span class="num">5</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Notas de clase §1.5.1, §1.6.2</span></header>
+  <div class="q">a) Explique la diferencia entre una <b>ABI</b> y una <b>API</b>, y dé un ejemplo de cada una. b) Compare la ejecución de un programa compilado con la de uno interpretado. ¿Por qué el intérprete facilita la portabilidad? ¿Es el intérprete un programa compilado o interpretado?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>ABI</b> (interfaz binaria de aplicación): define cómo se accede a datos y rutinas <i>a nivel de código máquina</i> entre dos módulos (p. ej. SO y programa); incluye la convención de llamadas (qué registros o pila llevan argumentos y retorno). Ejemplo: convenciones de llamada x86.</li>
+<li><b>API</b>: define ese acceso a nivel de <i>código fuente</i>, de alto nivel y relativamente independiente del hardware (rutinas, estructuras, clases, variables). Ejemplos: POSIX, API de Windows.</li>
+<li><b>Compilado:</b> se traduce de antemano todo el programa a código máquina; luego el SO carga la dirección inicial en el PC y la CPU lo ejecuta directamente. <b>Interpretado:</b> un intérprete lee cada enunciado y lo ejecuta como una secuencia de subrutinas ya compiladas.</li>
+<li><b>Portabilidad:</b> el programa interpretado no depende de la ISA ni del SO; es el intérprete, instalado en cada plataforma, quien garantiza la ejecución correcta. El intérprete es, en sí mismo, un programa <b>compilado</b>.</li>
+</ol></div></details>
+</article><article class="ex" id="ej6" data-sec="A" data-tipo="T">
+  <header class="ex-h"><span class="num">6</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Notas de clase §2.1, §2.2</span></header>
+  <div class="q">a) Resuma los argumentos principales a favor de las arquitecturas CISC y RISC. b) ¿Qué significa que RISC sea una arquitectura de <i>carga-almacenamiento</i>? c) Explique cómo el <b>micro-código</b> permite ver la diferencia CISC/RISC como "secciones de micro-código más largas", y qué ventaja da el micro-código para corregir errores.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>CISC:</b> requiere menos instrucciones por programa y el código ocupa menos memoria. <b>RISC:</b> instrucciones simples que permiten frecuencias de reloj más altas, de modo que pueden ejecutar más instrucciones por unidad de tiempo; si eso compensa el mayor número de instrucciones, el RISC gana.</li>
+<li><b>Carga-almacenamiento:</b> solo las instrucciones <code>load</code>/<code>store</code> acceden a memoria; las aritméticas operan solo con registros. En CISC una sola instrucción (p. ej. <code>ADD (r1),(r2),(r3)</code>) puede leer y escribir memoria.</li>
+<li><b>Micro-código:</b> la unidad de control es una máquina de estados micro-programada; cada instrucción decodificada dispara una secuencia de micro-instrucciones. Una instrucción CISC compleja se ejecuta como una secuencia larga de micro-código, equivalente a varias instrucciones RISC simples. Como el control está "programado", se pueden aplicar <b>parches</b> al micro-código para corregir errores sin cambiar el hardware.</li>
+<li><b>Convergencia:</b> RISC ha incorporado algunas instrucciones complejas útiles y CISC ha descartado las poco usadas; hoy es difícil distinguirlas solo por rendimiento.</li>
+</ol></div></details>
+</article><article class="ex" id="ej7" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">7</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Notas de clase §2.1; Carter §5 (RISC vs CISC)</span></header>
+  <div class="q">Reescriba el siguiente fragmento CISC para un procesador RISC de carga-almacenamiento que solo permite direccionamiento por registro en instrucciones aritméticas (dispone de registros temporales r10…r20):
+<pre><code>ADD (r1), (r2), (r3)
+SUB (r7), (r1), r8</code></pre>
+Compare el número de instrucciones y de accesos a memoria de datos en ambas versiones.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Identificar referencias a memoria:</b> la primera instrucción lee M[r2] y M[r3] y escribe M[r1]; la segunda lee M[r1] y escribe M[r7].</li>
+<li><b>Sustituir cada referencia por load/store explícito:</b>
+<pre><code>LD  r10, (r2)
+LD  r11, (r3)
+ADD r12, r10, r11
+ST  (r1), r12
+LD  r13, (r1)      ; podría omitirse: el valor ya está en r12
+SUB r14, r13, r8
+ST  (r7), r14</code></pre></li>
+<li><b>Optimización:</b> como M[r1] acaba de escribirse con r12, se reemplaza <code>LD r13,(r1)</code> y se usa <code>SUB r14, r12, r8</code> → 6 instrucciones.</li>
+<li><b>Comparación:</b> CISC: 2 instrucciones, 5 accesos a datos. RISC: 6 instrucciones (versión optimizada) y 4 accesos a datos (LD, LD, ST, ST), porque se evitó releer M[r1]. El RISC necesita más instrucciones, pero cada una es simple y el hardware puede tener un ciclo más corto.</li>
+</ol></div></details>
+</article><article class="ex" id="ej8" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">8</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Notas de clase §2.3, Figura 4</span></header>
+  <div class="q">Escriba el código para <code>C = A + B</code> (A, B y C en memoria) en las cuatro clases de máquina: <b>pila</b>, <b>acumulador</b>, <b>registro-memoria</b> y <b>carga-almacenamiento</b>. Indique para cada una cuáles operandos son implícitos y cuántas instrucciones se necesitan.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Pila</b> (operandos implícitos: la cima de la pila):
+<pre><code>PUSH A
+PUSH B
+ADD        ; saca dos, apila A+B
+POP  C</code></pre> 4 instrucciones.</li>
+<li><b>Acumulador</b> (un operando implícito: el acumulador; el otro explícito):
+<pre><code>LOAD  A    ; ACC ← A
+ADD   B    ; ACC ← ACC + B
+STORE C</code></pre> 3 instrucciones.</li>
+<li><b>Registro-memoria</b> (todos explícitos; un operando puede estar en memoria):
+<pre><code>LOAD  R1, A
+ADD   R3, R1, B
+STORE R3, C</code></pre> 3 instrucciones.</li>
+<li><b>Carga-almacenamiento</b> (todos explícitos; solo LOAD/STORE tocan memoria):
+<pre><code>LOAD  R1, A
+LOAD  R2, B
+ADD   R3, R1, R2
+STORE R3, C</code></pre> 4 instrucciones, pero A y B quedan en registros para reutilizarse.</li>
+</ol></div></details>
+</article><article class="ex" id="ej9" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">9</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Notas de clase §2.3.1, Figura 5</span></header>
+  <div class="q">En una máquina de pila, <code>SUB</code> y <code>DIV</code> sacan la cima (t) y el siguiente (n) y apilan <code>n − t</code> o <code>n / t</code>. a) Escriba el programa que evalúa <code>R = (a + b·c) / (a + d·c − e)</code>, mostrando el contenido de la pila tras cada instrucción. b) ¿Cuántos <code>PUSH</code> desde memoria se requieren y qué variables se cargan más de una vez? c) ¿Qué desventaja ilustra esto?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Ordenar en notación postfija:</b> <code>a b c * + a d c * + e - /</code>.</li>
+<li><b>Programa y pila</b> (cima a la derecha):
+<pre><code>PUSH a   [a]
+PUSH b   [a b]
+PUSH c   [a b c]
+MUL      [a bc]
+ADD      [a+bc]
+PUSH a   [a+bc a]
+PUSH d   [a+bc a d]
+PUSH c   [a+bc a d c]
+MUL      [a+bc a dc]
+ADD      [a+bc a+dc]
+PUSH e   [a+bc a+dc e]
+SUB      [a+bc a+dc−e]
+DIV      [(a+bc)/(a+dc−e)]
+POP  R   []</code></pre></li>
+<li><b>Conteo:</b> 7 PUSH desde memoria (a, b, c, a, d, c, e); <b>a</b> y <b>c</b> se cargan dos veces.</li>
+<li><b>Desventaja:</b> los operandos quedan "escondidos" en la pila y no pueden reutilizarse; hay que volver a traerlos de memoria, lo que aumenta el tráfico memoria-procesador, el consumo de potencia y el retardo. Además el orden de evaluación es rígido.</li>
+</ol></div></details>
+</article><article class="ex" id="ej10" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">10</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Notas de clase §2.3.2</span></header>
+  <div class="q">Para <code>X = (A·B) − (B·C) − (A·D)</code>: a) escriba el código para una máquina de carga-almacenamiento; b) escriba el código para una máquina de pila; c) compare número de instrucciones y de accesos a memoria de datos, y explique la ventaja de los registros respecto al orden de las multiplicaciones.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Carga-almacenamiento:</b>
+<pre><code>LD  R1, A
+LD  R2, B
+LD  R3, C
+LD  R4, D
+MUL R5, R1, R2   ; A·B
+MUL R6, R2, R3   ; B·C
+MUL R7, R1, R4   ; A·D
+SUB R5, R5, R6
+SUB R5, R5, R7
+ST  R5, X</code></pre> 10 instrucciones, 5 accesos a datos (4 LD + 1 ST).</li>
+<li><b>Pila:</b>
+<pre><code>PUSH A; PUSH B; MUL
+PUSH B; PUSH C; MUL; SUB
+PUSH A; PUSH D; MUL; SUB
+POP X</code></pre> 12 instrucciones, 7 accesos a datos (6 PUSH + 1 POP).</li>
+<li><b>Ventaja de registros:</b> A y B se cargan una sola vez y se reutilizan; además, las tres multiplicaciones son independientes y pueden hacerse en <i>cualquier orden</i>, lo cual el compilador puede aprovechar según la ubicación de operandos o las características del <i>pipeline</i>. En la pila el orden está impuesto.</li>
+</ol></div></details>
+</article><article class="ex" id="ej11" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">11</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Notas de clase §3.1</span></header>
+  <div class="q">Un procesador tiene R1 = 0x200, R2 = 0x10, PC = 0x1000 y la memoria: M[0x100] = 0x300, M[0x200] = 0x50, M[0x210] = 0x77, M[0x300] = 0x99, M[0x1008] = 0x42. Una instrucción <code>LOAD R5, …</code> usa el campo de dirección/valor indicado. Determine el valor cargado en R5 para cada modo:
+a) inmediato #0x100; b) directo 0x100; c) indirecto [0x100]; d) por registro R1; e) registro indirecto (R1); f) desplazamiento con registro base 0x10(R1); g) relativo al PC con desplazamiento +8; h) indexado con base 0x200 en la instrucción e índice en R2.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Inmediato:</b> el operando está en la instrucción → R5 = <b>0x100</b> (sin acceso a memoria).</li>
+<li><b>Directo:</b> dirección efectiva = 0x100 → R5 = M[0x100] = <b>0x300</b>.</li>
+<li><b>Indirecto:</b> M[0x100] = 0x300 es un puntero → R5 = M[0x300] = <b>0x99</b> (dos accesos a memoria: lento).</li>
+<li><b>Registro:</b> R5 = R1 = <b>0x200</b> (sin memoria).</li>
+<li><b>Registro indirecto:</b> R1 contiene la dirección → R5 = M[0x200] = <b>0x50</b>.</li>
+<li><b>Desplazamiento (registro base):</b> DE = R1 + 0x10 = 0x210 → R5 = <b>0x77</b>.</li>
+<li><b>Relativo al PC:</b> DE = PC + 8 = 0x1008 → R5 = <b>0x42</b>.</li>
+<li><b>Indexado:</b> DE = base de la instrucción + índice = 0x200 + R2 = 0x210 → R5 = <b>0x77</b>. Con auto-indexado, el hardware además incrementaría R2 en el mismo ciclo (útil en recorridos de arreglos).</li>
+</ol></div></details>
+</article><article class="ex" id="ej12" data-sec="A" data-tipo="P">
+  <header class="ex-h"><span class="num">12</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Notas de clase §3, Figura 6</span></header>
+  <div class="q">Las instrucciones RV32I usan los formatos R, I, S, B, U y J. a) Indique el formato de: <code>add</code>, <code>lw</code>, <code>sw</code>, <code>beq</code>, <code>lui</code>, <code>jal</code>, <code>addi</code>. b) Codifique en binario y hexadecimal <code>add x5, x6, x7</code> (R: funct7 | rs2 | rs1 | funct3 | rd | opcode; funct7 = 0000000, funct3 = 000, opcode = 0110011). c) ¿Qué cambia para <code>sub x5, x6, x7</code> (funct7 = 0100000)? d) Codifique <code>addi x1, x0, 10</code> (I: imm[11:0] | rs1 | funct3 | rd | opcode, opcode = 0010011).</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Formatos:</b> add → R; lw → I (cargas); sw → S; beq → B; lui → U; jal → J; addi → I.</li>
+<li><b>add x5,x6,x7</b>: funct7 = 0000000, rs2 = 7 = 00111, rs1 = 6 = 00110, funct3 = 000, rd = 5 = 00101, opcode = 0110011.
+<pre><code>0000000 00111 00110 000 00101 0110011
+= 0000 0000 0111 0011 0000 0010 1011 0011 = 0x007302B3</code></pre></li>
+<li><b>sub:</b> solo cambia funct7 a 0100000 (bit 30 = 1) → <b>0x407302B3</b>.</li>
+<li><b>addi x1,x0,10</b>: imm = 0000 0000 1010, rs1 = 00000, funct3 = 000, rd = 00001, opcode = 0010011.
+<pre><code>000000001010 00000 000 00001 0010011 = 0x00A00093</code></pre></li>
+<li><b>Observación:</b> la longitud fija (32 bits) y los campos rs1/rs2/rd en la misma posición simplifican la decodificación, a diferencia de x86, de longitud variable.</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-B" data-sec="B">
+<div class="sec-h"><span class="sec-code">B</span><div><h2>Segmentación (pipelining)</h2><p>Arquitectura · cap. 6 · ejercicios 13–23</p></div></div>
+<article class="ex" id="ej13" data-sec="B" data-tipo="T">
+  <header class="ex-h"><span class="num">13</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.2–6.3</span></header>
+  <div class="q">¿Por qué la segmentación (<i>pipelining</i>) mejora el rendimiento de un procesador? ¿Mejora la <b>latencia</b> de una instrucción individual o el <b>throughput</b>? Explique el papel de los <i>latches</i> de pipeline y por qué el beneficio disminuye al aumentar mucho el número de etapas.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li>La segmentación divide el camino de datos en etapas separadas por <i>latches</i>; mientras una instrucción se ejecuta, la siguiente lee registros, otra se decodifica, etc. Se solapan varias instrucciones.</li>
+<li>Mejora el <b>throughput</b> (instrucciones completadas por unidad de tiempo): idealmente 1 instrucción por ciclo, con un ciclo más corto.</li>
+<li>No mejora la latencia: la <i>empeora</i>, porque cada instrucción debe atravesar todas las etapas y cada una suma el retardo del <i>latch</i>: latencia = n_etapas × t_ciclo.</li>
+<li>Con muchas etapas, el retardo del <i>latch</i> se vuelve una fracción importante del ciclo (t_ciclo = T/n + t_latch → t_latch cuando n crece), además de aumentar los riesgos y el costo de los saltos, por lo que el beneficio marginal cae.</li>
+</ol></div></details>
+</article><article class="ex" id="ej14" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">14</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.3.1–6.3.2</span></header>
+  <div class="q">Un procesador no segmentado tiene un tiempo de ciclo de 30 ns. Se divide en 6 etapas de igual latencia con <i>latches</i> de 1 ns. Calcule: a) el tiempo de ciclo; b) la latencia del pipeline; c) el throughput ideal y su mejora respecto al procesador original.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Ciclo:</b> t = T/n + t_latch = 30/6 + 1 = <b>6 ns</b>.</li>
+<li><b>Latencia:</b> n × t = 6 × 6 = <b>36 ns</b> (20 % más que los 30 ns originales).</li>
+<li><b>Throughput ideal:</b> 1 / 6 ns ≈ <b>1.67 × 10⁸ instr/s</b>. Original: 1/30 ns ≈ 3.33 × 10⁷ instr/s. Mejora = 30/6 = <b>5×</b> (no 6×, por el <i>latch</i>).</li>
+</ol></div></details>
+</article><article class="ex" id="ej15" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">15</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.3.1</span></header>
+  <div class="q">Un procesador no segmentado de 30 ns se divide en 5 etapas con latencias 4, 8, 5, 6 y 7 ns; los <i>latches</i> tardan 0.5 ns. a) ¿Cuál es el tiempo de ciclo y la latencia? b) ¿Cuál es la mejora en throughput? c) ¿Qué mejora se obtendría si las etapas estuvieran perfectamente balanceadas?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Ciclo:</b> lo fija la etapa más lenta: 8 + 0.5 = <b>8.5 ns</b>.</li>
+<li><b>Latencia:</b> 5 × 8.5 = <b>42.5 ns</b>.</li>
+<li><b>Mejora:</b> throughput = 1/8.5 ns ≈ 117.6 M instr/s frente a 33.3 M instr/s → 30/8.5 ≈ <b>3.53×</b>.</li>
+<li><b>Balanceado:</b> 30/5 + 0.5 = 6.5 ns → 30/6.5 ≈ <b>4.62×</b>. El desbalance cuesta casi un 25 % del beneficio.</li>
+</ol></div></details>
+</article><article class="ex" id="ej16" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">16</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.3</span></header>
+  <div class="q">La lógica de un procesador no segmentado tiene 40 ns de retardo y cada <i>latch</i> añade 2 ns. Se desea un tiempo de ciclo ≤ 6 ns. a) ¿Cuántas etapas (iguales) se requieren como mínimo? b) ¿Cuál será la latencia del pipeline? c) ¿Por qué no es posible alcanzar un ciclo de 2 ns?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Planteo:</b> 40/n + 2 ≤ 6 → 40/n ≤ 4 → <b>n ≥ 10</b> etapas.</li>
+<li><b>Latencia:</b> con n = 10, t = 40/10 + 2 = 6 ns → 10 × 6 = <b>60 ns</b> (vs 40 ns sin segmentar).</li>
+<li><b>Límite:</b> t = 40/n + 2 &gt; 2 ns para cualquier n finito: el retardo del <i>latch</i> es una cota inferior del ciclo.</li>
+</ol></div></details>
+</article><article class="ex" id="ej17" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">17</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.4</span></header>
+  <div class="q">Identifique todas las dependencias (RAW, WAR, WAW, RAR) en el fragmento, indicando el registro y el par de instrucciones involucradas:
+<pre><code>I1: ADD r1, r2, r3
+I2: SUB r4, r1, r5
+I3: MUL r2, r6, r7
+I4: OR  r4, r8, r9
+I5: AND r10, r1, r6</code></pre>
+¿Cuáles pueden causar atascos en el pipeline en orden de 5 etapas del libro?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>RAW</b> (dependencia verdadera): I1→I2 (r1); I1→I5 (r1).</li>
+<li><b>WAR</b> (antidependencia): I1 lee r2, I3 escribe r2.</li>
+<li><b>WAW</b> (dependencia de salida): I2 e I4 escriben r4.</li>
+<li><b>RAR:</b> I3 e I5 leen r6. RAR no impone ningún orden.</li>
+<li><b>Atascos:</b> en un pipeline en orden donde todas las instrucciones usan el mismo pipeline, solo los <b>RAW</b> causan atascos (I2 espera a I1; I5 ya no espera porque I1 terminó). WAR y WAW no causan problemas porque la escritura ocurre en la etapa <i>writeback</i>, siempre en orden y después de la lectura de registros de las anteriores.</li>
+</ol></div></details>
+</article><article class="ex" id="ej18" data-sec="B" data-tipo="T">
+  <header class="ex-h"><span class="num">18</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.4–6.4.2</span></header>
+  <div class="q">a) Explique por qué WAR y WAW se llaman <i>dependencias de nombre</i> y bajo qué condiciones sí generan problemas. b) ¿Qué es el <i>branch delay</i> (riesgo de control) y dos formas de reducirlo? c) ¿Qué es un riesgo estructural? d) Describa el <b>scoreboard</b> de registros (bit de presencia).</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Nombre:</b> ocurren solo porque hay un número finito de registros que deben reutilizarse; con registros infinitos, cada resultado iría a un registro distinto. Causan problemas si las instrucciones tienen latencias distintas (una corta puede terminar antes que una larga anterior) o en procesadores fuera de orden.</li>
+<li><b>Branch delay:</b> el procesador no sabe qué instrucción buscar hasta que el salto calcula la nueva dirección (en el pipeline del libro, en EX → 4 ciclos). Se reduce calculando el destino antes (p. ej. en lectura de registros → 3 ciclos) o con predicción de saltos.</li>
+<li><b>Estructural:</b> dos instrucciones necesitan el mismo recurso de hardware al mismo tiempo (p. ej. un solo puerto de memoria para instrucciones y datos).</li>
+<li><b>Scoreboard:</b> cada registro tiene un bit de presencia (lleno/vacío). Al entrar a lectura de registros, si todos los operandos están "llenos" se leen y se marca "vacío" el destino; si no, la instrucción espera e inserta burbujas en EX. En <i>writeback</i> el destino se marca "lleno".</li>
+</ol></div></details>
+</article><article class="ex" id="ej19" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">19</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.5</span></header>
+  <div class="q">En el pipeline de 5 etapas del libro (latencia de instrucción: 3 ciclos para no-saltos, 4 para saltos, sin forwarding), calcule el tiempo de ejecución en ciclos de:
+<pre><code>ADD r1, r2, r3
+LD  r4, (r1)
+SUB r5, r6, r7
+MUL r8, r4, r5
+ST  (r9), r8</code></pre></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Fórmula:</b> T = latencia del pipeline + tiempo de emisión − 1. La latencia del pipeline es 5 ciclos.</li>
+<li><b>Ciclo de emisión</b> de cada instrucción (la siguiente se emite en el ciclo posterior a la anterior o cuando terminan las latencias de las que depende, lo que sea más tarde):
+<pre><code>ADD  n
+LD   n+3   (RAW r1 con ADD: n+3)
+SUB  n+4   (independiente; sigue a LD)
+MUL  n+7   (RAW r4 con LD: n+3+3=n+6; r5 con SUB: n+4+3=n+7)
+ST   n+10  (RAW r8 con MUL: n+7+3)</code></pre></li>
+<li><b>Tiempo de emisión:</b> de n a n+10 → 11 ciclos.</li>
+<li><b>Total:</b> 5 + 11 − 1 = <b>15 ciclos</b>.</li>
+</ol></div></details>
+</article><article class="ex" id="ej20" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">20</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.5</span></header>
+  <div class="q">Un pipeline de 7 etapas tiene latencia de 2 ciclos para no-saltos y 5 para saltos. Calcule el tiempo de ejecución si el salto <b>no</b> se toma:
+<pre><code>SUB r1, r2, r3
+BEQ r1, r0, etiq
+ADD r4, r1, r5
+MUL r6, r4, r4
+OR  r7, r8, r9</code></pre></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Latencia del pipeline:</b> 7 ciclos.</li>
+<li><b>Emisión:</b>
+<pre><code>SUB  n
+BEQ  n+2   (RAW r1, latencia 2)
+ADD  n+7   (la instrucción tras un salto "depende" del salto: n+2+5)
+MUL  n+9   (RAW r4 con ADD: n+7+2)
+OR   n+10  (independiente; sigue a MUL)</code></pre></li>
+<li><b>Tiempo de emisión:</b> 11 ciclos → T = 7 + 11 − 1 = <b>17 ciclos</b>.</li>
+</ol></div></details>
+</article><article class="ex" id="ej21" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">21</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 6 §6.5</span></header>
+  <div class="q">Con el pipeline de 5 etapas del libro (latencia 3, sin forwarding): a) calcule el tiempo de ejecución del fragmento; b) reordénelo (sin cambiar el resultado) para minimizar el tiempo y recalcule.
+<pre><code>LD  r1, (r2)
+ADD r3, r1, r4
+LD  r5, (r6)
+SUB r7, r5, r8
+OR  r9, r10, r11</code></pre></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Original:</b> LD n; ADD n+3; LD n+4; SUB n+7; OR n+8 → emisión 9 ciclos → 5 + 9 − 1 = <b>13 ciclos</b>.</li>
+<li><b>Idea:</b> separar cada productor de su consumidor con instrucciones independientes. No hay dependencias WAR/WAW que lo impidan (todos los destinos son distintos y ninguno es leído antes).</li>
+<li><b>Reordenado:</b>
+<pre><code>LD  r1, (r2)     n
+LD  r5, (r6)     n+1
+OR  r9, r10, r11 n+2
+ADD r3, r1, r4   n+3  (r1 listo en n+3)
+SUB r7, r5, r8   n+4  (r5 listo en n+4)</code></pre></li>
+<li><b>Total:</b> emisión 5 ciclos → 5 + 5 − 1 = <b>9 ciclos</b> (mejora de 13/9 ≈ 1.44×). Esta planificación es tarea del compilador.</li>
+</ol></div></details>
+</article><article class="ex" id="ej22" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">22</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 6 §6.6</span></header>
+  <div class="q">a) Explique qué es el <b>forwarding (bypassing)</b> y por qué no suele mejorar la latencia de los saltos. b) Recalcule el tiempo de ejecución del código del ejercicio 19 suponiendo forwarding completo en el pipeline de 5 etapas (latencia de no-saltos = 1 ciclo, una sola etapa de ejecución).</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Forwarding:</b> el resultado de la etapa de ejecución se envía directamente a las instrucciones en etapas anteriores sin esperar a escribirlo en el banco de registros. La latencia de no-saltos pasa a ser igual al número de etapas de ejecución. Los saltos no escriben registros (actualizan el PC), así que el bypass no los acelera.</li>
+<li><b>Emisión con latencia 1:</b>
+<pre><code>ADD  n
+LD   n+1  (r1)
+SUB  n+2
+MUL  n+3  (r4 listo n+2, r5 listo n+3)
+ST   n+4  (r8)</code></pre></li>
+<li><b>Total:</b> 5 + 5 − 1 = <b>9 ciclos</b> frente a 15 sin forwarding (1.67×).</li>
+</ol></div></details>
+</article><article class="ex" id="ej23" data-sec="B" data-tipo="P">
+  <header class="ex-h"><span class="num">23</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 6 §6.3–6.5</span></header>
+  <div class="q">Un programa de 1000 instrucciones corre en el pipeline de 5 etapas con ciclo de 6 ns (el procesador no segmentado tarda 25 ns por instrucción). El 15 % de las instrucciones produce un dato usado por la siguiente, causando 2 ciclos de atasco cada una, y el 10 % son saltos tomados con 3 ciclos de atasco. a) Calcule el tiempo de ejecución segmentado. b) Calcule la aceleración respecto al no segmentado y respecto al caso ideal sin atascos.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Atascos:</b> 150 × 2 + 100 × 3 = 300 + 300 = 600 ciclos.</li>
+<li><b>Ciclos totales:</b> latencia + (instrucciones + atascos) − 1 = 5 + 1600 − 1 = 1604 ciclos.</li>
+<li><b>Tiempo:</b> 1604 × 6 ns = <b>9.624 µs</b>.</li>
+<li><b>No segmentado:</b> 1000 × 25 ns = 25 µs → aceleración = 25 / 9.624 ≈ <b>2.6×</b>.</li>
+<li><b>Ideal:</b> 1004 × 6 = 6.024 µs → aceleración 4.15×. Los riesgos reducen la ganancia en un ~37 %.</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-C" data-sec="C">
+<div class="sec-h"><span class="sec-code">C</span><div><h2>Paralelismo a nivel de instrucción</h2><p>Arquitectura · cap. 7 · ejercicios 24–33</p></div></div>
+<article class="ex" id="ej24" data-sec="C" data-tipo="T">
+  <header class="ex-h"><span class="num">24</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 7 §7.2–7.4</span></header>
+  <div class="q">¿Qué es el <b>paralelismo a nivel de instrucción (ILP)</b>? ¿Qué factores limitan la cantidad de ILP que un procesador puede explotar en un programa?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>ILP:</b> ejecutar simultáneamente instrucciones independientes de un mismo programa secuencial, usando varias unidades de ejecución (complementa al pipelining, que solapa etapas).</li>
+<li><b>Limitaciones:</b> (1) dependencias de datos (RAW verdaderas; WAR/WAW si no hay renombrado); (2) saltos: el procesador no sabe qué instrucciones vienen después; los bloques entre saltos son cortos; (3) la ventana de instrucciones que el hardware puede examinar es limitada; (4) latencias de instrucciones y de memoria; (5) número y tipo de unidades de ejecución (riesgos estructurales).</li>
+</ol></div></details>
+</article><article class="ex" id="ej25" data-sec="C" data-tipo="P">
+  <header class="ex-h"><span class="num">25</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 7 §7.3</span></header>
+  <div class="q">Suponga un procesador que puede ejecutar instrucciones en cualquier orden que respete las dependencias, todas con latencia 1 y unidades que ejecutan cualquier instrucción. ¿Cuántos ciclos tarda en emitir el fragmento con 2 y con 4 instrucciones por ciclo? Justifique la cota mínima.
+<pre><code>ADD r1, r2, r3
+MUL r4, r1, r5
+LD  r6, (r7)
+SUB r8, r6, r4
+OR  r9, r10, r11
+AND r12, r9, r2</code></pre></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Dependencias RAW:</b> ADD→MUL (r1); MUL→SUB (r4); LD→SUB (r6); OR→AND (r9). No hay WAR/WAW.</li>
+<li><b>Camino crítico:</b> ADD → MUL → SUB = 3 instrucciones encadenadas → mínimo 3 ciclos con cualquier ancho.</li>
+<li><b>2 por ciclo:</b> 6 instrucciones / 2 = 3 ciclos mínimo, y se alcanza:
+<pre><code>Ciclo 1: ADD   LD
+Ciclo 2: MUL   OR
+Ciclo 3: SUB   AND</code></pre></li>
+<li><b>4 por ciclo:</b> sigue siendo <b>3 ciclos</b>: lo limita el camino crítico, no el ancho.</li>
+</ol></div></details>
+</article><article class="ex" id="ej26" data-sec="C" data-tipo="P">
+  <header class="ex-h"><span class="num">26</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 7 §7.6.1</span></header>
+  <div class="q">Procesador superescalar <b>en orden</b> con 2 unidades de ejecución (cualquier instrucción), pipeline de 5 etapas, latencia de LD = 2 ciclos y del resto = 1. Calcule el tiempo de ejecución:
+<pre><code>LD  r1, (r2)
+ADD r3, r1, r4
+LD  r5, (r6)
+MUL r7, r5, r3
+SUB r8, r9, r10
+OR  r11, r8, r1</code></pre></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Regla en orden:</b> una instrucción puede emitirse en el mismo ciclo que la anterior si las dependencias lo permiten y hay unidad libre; nunca antes que la anterior.</li>
+<li><b>Emisión:</b>
+<pre><code>LD  r1   n
+ADD r3   n+2  (r1 listo en n+2)
+LD  r5   n+2  (independiente, 2.º slot)
+MUL r7   n+4  (r5 listo n+4; r3 listo n+3)
+SUB r8   n+4  (independiente, 2.º slot)
+OR  r11  n+5  (r8 listo n+5)</code></pre></li>
+<li><b>Tiempo de emisión:</b> n … n+5 = 6 ciclos → T = 5 + 6 − 1 = <b>10 ciclos</b>.</li>
+</ol></div></details>
+</article><article class="ex" id="ej27" data-sec="C" data-tipo="P">
+  <header class="ex-h"><span class="num">27</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 7 §7.6.2</span></header>
+  <div class="q">Repita el ejercicio anterior para un procesador <b>fuera de orden</b> con 2 unidades, usando la política voraz del libro (recorrer el programa en orden y asignar cada instrucción al primer ciclo en que sus operandos están listos y queda una unidad libre). ¿Qué aceleración logra respecto al procesador en orden?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Asignación voraz:</b>
+<pre><code>LD  r1   n      (ciclo n: 1/2)
+ADD r3   n+2    (r1 listo en n+2)
+LD  r5   n      (operandos listos en n; ciclo n: 2/2)
+MUL r7   n+3    (r5 listo n+2; r3 listo n+3)
+SUB r8   n+1    (listo en n, pero n está lleno)
+OR  r11  n+2    (r8 listo n+2; r1 listo n+2; ciclo n+2: 2/2)</code></pre></li>
+<li><b>Tiempo de emisión:</b> n … n+3 = 4 ciclos → T = 5 + 4 − 1 = <b>8 ciclos</b>.</li>
+<li><b>Aceleración:</b> 10/8 = <b>1.25×</b>. El costo: hardware de emisión mucho más complejo (ventana grande, lógica que crece cuadráticamente) y retiro en orden.</li>
+</ol></div></details>
+</article><article class="ex" id="ej28" data-sec="C" data-tipo="P">
+  <header class="ex-h"><span class="num">28</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 7 §7.7</span></header>
+  <div class="q">Procesador fuera de orden con 8 unidades, latencia 1, pipeline de 5 etapas. a) Identifique las dependencias de nombre. b) Calcule el tiempo de ejecución sin renombrado (un escritor con WAR puede emitirse en el mismo ciclo que el lector; con WAW debe emitirse al menos un ciclo después del escritor anterior). c) Renombre los registros y recalcule.
+<pre><code>ADD r1, r2, r3
+SUB r4, r1, r5
+MUL r1, r6, r7
+OR  r8, r1, r9
+LD  r4, (r10)
+AND r11, r4, r8</code></pre></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Dependencias:</b> RAW: ADD→SUB (r1), MUL→OR (r1), LD→AND (r4), OR→AND (r8). WAW: ADD/MUL (r1), SUB/LD (r4). WAR: SUB lee r1 / MUL lo escribe.</li>
+<li><b>Sin renombrado:</b>
+<pre><code>ADD n
+SUB n+1  (RAW)
+MUL n+1  (WAW con ADD → ≥n+1; WAR con SUB → ≥n+1)
+OR  n+2  (RAW con MUL)
+LD  n+2  (WAW con SUB → ≥n+2)
+AND n+3  (RAW con LD y OR)</code></pre> Emisión 4 ciclos → 5 + 4 − 1 = <b>8 ciclos</b>.</li>
+<li><b>Renombrado</b> (cada destino a un registro físico nuevo):
+<pre><code>ADD hw1,  hw2, hw3
+SUB hw4,  hw1, hw5
+MUL hw20, hw6, hw7
+OR  hw8,  hw20, hw9
+LD  hw21, (hw10)
+AND hw11, hw21, hw8</code></pre></li>
+<li><b>Con renombrado:</b> ADD, MUL, LD en n; SUB, OR en n+1; AND en n+2 → emisión 3 ciclos → <b>7 ciclos</b>. Se eliminan WAR/WAW y solo quedan las cadenas RAW.</li>
+</ol></div></details>
+</article><article class="ex" id="ej29" data-sec="C" data-tipo="T">
+  <header class="ex-h"><span class="num">29</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 7 §7.6.3, §7.7</span></header>
+  <div class="q">a) ¿Qué es la <b>ventana de instrucciones</b> y por qué los procesadores fuera de orden la necesitan más grande? ¿Cómo escala su costo? b) Explique el <b>retiro en orden</b> (<i>in-order retirement</i>) y qué problema resuelve. c) ¿Por qué el renombrado de registros es útil aunque sea preferible aumentar los registros arquitectónicos?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Ventana:</b> conjunto de instrucciones que la lógica de emisión examina cada ciclo. En orden con n unidades basta una ventana de n; fuera de orden se necesita mucho mayor para encontrar instrucciones independientes. La lógica crece <b>cuadráticamente</b> con el tamaño, pues cada instrucción se compara con todas las demás.</li>
+<li><b>Retiro en orden:</b> los resultados solo se escriben en el banco de registros cuando todas las instrucciones anteriores terminaron; si no, esperan en un buffer (usando bypass para los dependientes). Ante una excepción o interrupción se descartan los resultados pendientes y se da la ilusión de ejecución en orden: depuración sencilla y reanudación precisa.</li>
+<li><b>Renombrado:</b> el compilador no puede usar los registros físicos extra para temporales (por eso da menos ganancia que más registros arquitectónicos), pero mantiene la <b>compatibilidad binaria</b> sin cambiar la ISA y sin aumentar los bits de cada instrucción.</li>
+</ol></div></details>
+</article><article class="ex" id="ej30" data-sec="C" data-tipo="T">
+  <header class="ex-h"><span class="num">30</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 7 §7.5, §7.8</span></header>
+  <div class="q">Compare los procesadores <b>superescalares</b> y <b>VLIW</b>: quién descubre el paralelismo, complejidad del hardware, compatibilidad entre generaciones, uso de memoria por el código y mercados típicos.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Quién extrae ILP:</b> superescalar → el hardware, en tiempo de ejecución, sobre un programa secuencial. VLIW → el compilador, que empaqueta operaciones independientes en una instrucción larga (una por unidad).</li>
+<li><b>Hardware:</b> VLIW tiene lógica de emisión muy simple y normalmente sin scoreboard (el compilador garantiza que los operandos estén listos); puede tener ciclo más corto y más unidades por área.</li>
+<li><b>Compatibilidad:</b> un superescalar corre programas viejos y los acelera; un programa VLIW solo funciona bien en un procesador con el mismo número de unidades y las mismas latencias.</li>
+<li><b>Memoria:</b> VLIW debe rellenar slots vacíos con NOPs → código más grande.</li>
+<li><b>Mercado:</b> superescalares en PCs y estaciones de trabajo (compatibilidad); VLIW en DSP y sistemas embebidos (alto rendimiento, bajo costo).</li>
+</ol></div></details>
+</article><article class="ex" id="ej31" data-sec="C" data-tipo="P">
+  <header class="ex-h"><span class="num">31</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 7 §7.8</span></header>
+  <div class="q">Planifique el siguiente código para un VLIW de 3 unidades (cualquier operación en cualquier unidad), con latencia de 2 ciclos para todas las operaciones. Indique el número de instrucciones VLIW y el porcentaje de slots útiles.
+<pre><code>ADD r1, r2, r3
+LD  r4, (r5)
+MUL r6, r1, r4
+SUB r7, r8, r9
+OR  r10, r7, r6
+AND r11, r2, r3</code></pre></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Dependencias RAW:</b> MUL ← ADD, LD; OR ← SUB, MUL. ADD, LD, SUB y AND son independientes.</li>
+<li><b>Planificación</b> (con latencia 2, un consumidor va 2 instrucciones después de su productor):
+<pre><code>I1: ADD r1,r2,r3 | LD r4,(r5)  | SUB r7,r8,r9
+I2: AND r11,r2,r3| NOP         | NOP
+I3: MUL r6,r1,r4 | NOP         | NOP
+I4: NOP          | NOP         | NOP
+I5: OR r10,r7,r6 | NOP         | NOP</code></pre></li>
+<li><b>Resultado:</b> 5 instrucciones VLIW = 15 slots, 6 útiles → <b>40 %</b> de utilización. I4 es completamente NOP: el compilador debe insertarlo explícitamente porque no hay scoreboard. Ilustra el mayor tamaño de código VLIW.</li>
+</ol></div></details>
+</article><article class="ex" id="ej32" data-sec="C" data-tipo="P">
+  <header class="ex-h"><span class="num">32</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 7 §7.9.1</span></header>
+  <div class="q">El siguiente lazo suma r3 a cada elemento de un arreglo de N palabras de 4 bytes (N par; r4 = N):
+<pre><code>lazo: LD  r1, 0(r2)
+      ADD r1, r1, r3
+      ST  0(r2), r1
+      ADD r2, r2, #4
+      SUB r4, r4, #1
+      BNE r4, #0, lazo</code></pre>
+a) Desenrolle el lazo por un factor de 2. b) Compare instrucciones ejecutadas por elemento. c) ¿Por qué el desenrollado aumenta el ILP?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Desenrollado</b> (usar otro registro, r5, para el segundo elemento y desplazamientos 0 y 4):
+<pre><code>lazo: LD  r1, 0(r2)
+      LD  r5, 4(r2)
+      ADD r1, r1, r3
+      ADD r5, r5, r3
+      ST  0(r2), r1
+      ST  4(r2), r5
+      ADD r2, r2, #8
+      SUB r4, r4, #2
+      BNE r4, #0, lazo</code></pre></li>
+<li><b>Conteo:</b> original 6 instrucciones/elemento; desenrollado 9/2 = <b>4.5</b>. Se reduce a la mitad el costo de control (puntero, contador y salto).</li>
+<li><b>ILP:</b> hay más instrucciones entre saltos y las dos iteraciones son independientes (gracias a usar r5 en lugar de reutilizar r1), así que el hardware o el compilador puede intercalar los dos LD, los dos ADD y los dos ST. Costo: mayor tamaño de código y más registros; necesita código extra si N no es múltiplo del factor.</li>
+</ol></div></details>
+</article><article class="ex" id="ej33" data-sec="C" data-tipo="T">
+  <header class="ex-h"><span class="num">33</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 7 §7.9.2</span></header>
+  <div class="q">Explique la técnica de <b>software pipelining</b> y compárela con el desenrollado de lazos. ¿Por qué un buen compilador es incluso más importante en un superescalar que en un procesador secuencial?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Software pipelining:</b> el compilador reorganiza el lazo de modo que cada iteración del nuevo lazo ejecute partes de <i>distintas</i> iteraciones originales (p. ej. el ST de la iteración i, el ADD de la i+1 y el LD de la i+2). Se agrega un prólogo y un epílogo para llenar y vaciar este "pipeline".</li>
+<li><b>Comparación:</b> el desenrollado replica el cuerpo M veces (más código, menos sobrecarga de salto); el software pipelining solapa iteraciones sin multiplicar tanto el código y oculta latencias largas. Pueden combinarse.</li>
+<li><b>Compilador y superescalar:</b> el hardware solo examina una ventana pequeña; si el compilador coloca muchas instrucciones independientes dentro de esa ventana, el superescalar rinde bien; si están todas encadenadas, apenas supera a un procesador secuencial.</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-D" data-sec="D">
+<div class="sec-h"><span class="sec-code">D</span><div><h2>Sistemas de memoria</h2><p>Arquitectura · cap. 8 · ejercicios 34–42</p></div></div>
+<article class="ex" id="ej34" data-sec="D" data-tipo="T">
+  <header class="ex-h"><span class="num">34</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.3</span></header>
+  <div class="q">Defina <b>latencia</b>, <b>throughput</b> y <b>ancho de banda</b> de un sistema de memoria. ¿Por qué mejorar el ancho de banda no necesariamente reduce la latencia? Dé un ejemplo de una técnica que mejora cada una.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Latencia:</b> tiempo desde que se inicia una operación de memoria hasta que se completa (p. ej. 20 ns por lectura).</li>
+<li><b>Throughput:</b> número de operaciones de memoria que se completan por unidad de tiempo (operaciones/s).</li>
+<li><b>Ancho de banda:</b> cantidad de datos transferidos por unidad de tiempo (bytes/s) = throughput × tamaño de cada operación.</li>
+<li><b>Independencia:</b> se puede aumentar el ancho de banda con paralelismo (bancos, segmentación del acceso, buses más anchos) sin que cada acceso individual sea más rápido; la latencia depende de la tecnología y del camino crítico. Técnicas: latencia → jerarquías con cachés pequeñas y rápidas; ancho de banda → memoria en bancos/entrelazada, buses más anchos, accesos en modo página o en ráfaga.</li>
+</ol></div></details>
+</article><article class="ex" id="ej35" data-sec="D" data-tipo="P">
+  <header class="ex-h"><span class="num">35</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.3</span></header>
+  <div class="q">Una memoria tiene latencia de 20 ns y transfiere 8 bytes por operación. a) Si no está segmentada, ¿cuál es su throughput y ancho de banda? b) Si se segmenta para aceptar una nueva solicitud cada 5 ns, ¿cuáles son el throughput, el ancho de banda y la latencia?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>No segmentada:</b> una operación cada 20 ns → throughput = 1/20 ns = <b>5 × 10⁷ op/s</b>; ancho de banda = 5 × 10⁷ × 8 B = <b>400 MB/s</b>.</li>
+<li><b>Segmentada:</b> una operación cada 5 ns → <b>2 × 10⁸ op/s</b>; ancho de banda = 2 × 10⁸ × 8 = <b>1.6 GB/s</b>.</li>
+<li><b>Latencia:</b> sigue siendo <b>20 ns</b> (o un poco más por los registros de segmentación): la segmentación mejora el throughput, no la latencia.</li>
+</ol></div></details>
+</article><article class="ex" id="ej36" data-sec="D" data-tipo="P">
+  <header class="ex-h"><span class="num">36</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.4</span></header>
+  <div class="q">Un sistema tiene una caché con tiempo de acceso 1 ns y tasa de aciertos 95 %, y memoria principal de 60 ns. a) Calcule el tiempo medio de acceso a memoria. b) ¿Cuántas veces más rápido es que acceder siempre a la memoria principal? c) ¿Qué ocurre si la tasa de aciertos baja a 90 %?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Fórmula (Carter):</b> T_medio = T_hit·P_hit + T_miss·P_miss.</li>
+<li><b>Cálculo:</b> 1 × 0.95 + 60 × 0.05 = 0.95 + 3 = <b>3.95 ns</b>.</li>
+<li><b>Mejora:</b> 60 / 3.95 ≈ <b>15.2×</b>.</li>
+<li><b>Con 90 %:</b> 0.9 + 60 × 0.1 = <b>6.9 ns</b>. Una caída de 5 puntos casi duplica el tiempo medio: el término de fallos domina.</li>
+</ol></div></details>
+</article><article class="ex" id="ej37" data-sec="D" data-tipo="P">
+  <header class="ex-h"><span class="num">37</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.4</span></header>
+  <div class="q">Una caché tiene 2 ns de acceso y la memoria principal 50 ns. ¿Qué tasa de aciertos mínima se necesita para lograr un tiempo medio de acceso de 4 ns?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Planteo:</b> 2p + 50(1 − p) ≤ 4.</li>
+<li><b>Despeje:</b> 50 − 48p ≤ 4 → 48p ≥ 46 → p ≥ 0.9583.</li>
+<li><b>Respuesta:</b> tasa de aciertos de al menos <b>95.8 %</b> (tasa de fallos ≤ 4.17 %).</li>
+</ol></div></details>
+</article><article class="ex" id="ej38" data-sec="D" data-tipo="T">
+  <header class="ex-h"><span class="num">38</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.4</span></header>
+  <div class="q">Explique los principios de <b>localidad temporal</b> y <b>localidad espacial</b> y por qué permiten que una jerarquía de memoria tenga un costo por bit cercano al nivel más barato y una velocidad cercana al nivel más rápido. Dé un ejemplo de código con cada tipo de localidad.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Temporal:</b> un dato accedido recientemente probablemente se accederá pronto de nuevo (variables de lazo, acumuladores, instrucciones de un lazo).</li>
+<li><b>Espacial:</b> es probable acceder a datos cercanos a los accedidos recientemente (recorrido secuencial de arreglos, ejecución secuencial de instrucciones).</li>
+<li><b>Jerarquía:</b> se guardan en niveles pequeños y rápidos los datos que se usan ahora; por la localidad, la mayoría de accesos aciertan arriba (velocidad del nivel rápido), mientras que la mayor parte de la capacidad está en niveles grandes y baratos (costo del nivel barato).</li>
+<li><b>Ejemplo:</b> <code>for(i=0;i&lt;N;i++) suma += a[i];</code> → <code>suma</code> e <code>i</code> (temporal), <code>a[i]</code> consecutivos (espacial).</li>
+</ol></div></details>
+</article><article class="ex" id="ej39" data-sec="D" data-tipo="T">
+  <header class="ex-h"><span class="num">39</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.5</span></header>
+  <div class="q">Compare la <b>SRAM</b> y la <b>DRAM</b>: estructura de la celda, necesidad de refresco, densidad, velocidad, costo por bit y uso típico en la jerarquía.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Celda:</b> SRAM: biestable de ~6 transistores. DRAM: 1 transistor + 1 capacitor.</li>
+<li><b>Refresco:</b> la DRAM pierde carga y debe refrescarse periódicamente (y su lectura es destructiva); la SRAM mantiene el dato mientras tenga alimentación.</li>
+<li><b>Densidad y costo:</b> DRAM mucho más densa y barata por bit.</li>
+<li><b>Velocidad:</b> SRAM más rápida (no necesita direcciones multiplexadas RAS/CAS ni precarga).</li>
+<li><b>Uso:</b> SRAM → cachés y bancos de registros; DRAM → memoria principal.</li>
+</ol></div></details>
+</article><article class="ex" id="ej40" data-sec="D" data-tipo="P">
+  <header class="ex-h"><span class="num">40</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.5</span></header>
+  <div class="q">Un chip DRAM de 64 M × 1 bit tiene sus celdas en una matriz cuadrada y usa direcciones multiplexadas (RAS/CAS). a) ¿Cuántos bits de fila y de columna tiene? b) ¿Cuántos pines de dirección necesita? c) Si cada fila debe refrescarse cada 64 ms y se refresca una fila a la vez, ¿cada cuánto tiempo debe hacerse una operación de refresco?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Tamaño:</b> 64 M = 2²⁶ celdas → matriz de 2¹³ × 2¹³ = 8192 × 8192.</li>
+<li><b>Bits:</b> <b>13 bits de fila</b> y <b>13 de columna</b>.</li>
+<li><b>Pines:</b> como la dirección se envía en dos mitades (primero fila con RAS, luego columna con CAS), bastan <b>13 pines</b> de dirección en lugar de 26.</li>
+<li><b>Refresco:</b> 64 ms / 8192 filas ≈ <b>7.8 µs</b> entre refrescos de fila.</li>
+</ol></div></details>
+</article><article class="ex" id="ej41" data-sec="D" data-tipo="P">
+  <header class="ex-h"><span class="num">41</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.4–8.5 (memorias en bancos)</span></header>
+  <div class="q">Una memoria de 32 MB se organiza en 4 bancos entrelazados por palabras de 8 bytes (el banco se selecciona con los bits de dirección 4–3). a) ¿En qué banco está cada dirección: 0x00, 0x08, 0x10, 0x18, 0x20, 0x48? b) Si cada banco ofrece 1 GB/s, ¿cuál es el ancho de banda pico? c) Compare con un sistema de 4 copias replicadas de la memoria: capacidad total necesaria y comportamiento en escrituras. d) ¿Por qué el ancho de banda real es menor que el pico?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Banco</b> = (dirección ≫ 3) mod 4: 0x00 → 0; 0x08 → 1; 0x10 → 2; 0x18 → 3; 0x20 → 0; 0x48 (= 72, 72/8 = 9) → <b>1</b>. Direcciones secuenciales van a bancos distintos.</li>
+<li><b>Pico:</b> 4 × 1 GB/s = <b>4 GB/s</b>.</li>
+<li><b>Replicado:</b> requiere 4 × 32 = <b>128 MB</b> (frente a 32 MB) y cada escritura debe enviarse a las 4 copias; en bancos, la escritura va solo al banco que contiene el dato.</li>
+<li><b>Real &lt; pico:</b> conflictos de banco: dos solicitudes simultáneas al mismo banco obligan a una a esperar (caso extremo: todas al mismo banco → 1 GB/s).</li>
+</ol></div></details>
+</article><article class="ex" id="ej42" data-sec="D" data-tipo="P">
+  <header class="ex-h"><span class="num">42</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 8 §8.5 (modo página)</span></header>
+  <div class="q">Una DRAM requiere 50 ns para un ciclo completo RAS-CAS, 20 ns de precarga entre accesos a filas distintas, y 20 ns para un acceso en <b>modo página</b> (solo CAS, misma fila ya abierta). Se lee una línea de caché de 64 bytes como 8 palabras de 8 bytes de la misma fila. Suponga que el primer acceso no requiere precarga. Calcule el tiempo de transferencia de la línea a) sin modo página y b) con modo página.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Sin modo página:</b> cada palabra es un acceso completo; entre accesos hay precarga: 50 + 7 × (20 + 50) = 50 + 490 = <b>540 ns</b>.</li>
+<li><b>Con modo página:</b> la primera palabra abre la fila (50 ns) y las otras 7 solo envían la columna: 50 + 7 × 20 = <b>190 ns</b>.</li>
+<li><b>Mejora:</b> 540 / 190 ≈ <b>2.8×</b>. Aprovecha la localidad espacial de las líneas de caché; las SDRAM llevan esta idea más lejos con transferencias en ráfaga sincronizadas con el reloj.</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-E" data-sec="E">
+<div class="sec-h"><span class="sec-code">E</span><div><h2>Memorias caché</h2><p>Arquitectura · cap. 9 · ejercicios 43–54</p></div></div>
+<article class="ex" id="ej43" data-sec="E" data-tipo="T">
+  <header class="ex-h"><span class="num">43</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.3</span></header>
+  <div class="q">¿Qué diferencia hay entre cachés de <b>instrucciones</b>, de <b>datos</b> y <b>unificadas</b>? ¿Por qué muchos procesadores usan cachés L1 separadas y una L2 unificada?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Instrucciones:</b> solo guarda instrucciones (solo lectura en operación normal). <b>Datos:</b> solo datos. <b>Unificada:</b> ambas.</li>
+<li><b>L1 separadas:</b> permiten buscar una instrucción y acceder a un dato en el mismo ciclo sin riesgo estructural (dos puertos efectivos), y cada una puede optimizarse; la de instrucciones no necesita lógica de escritura compleja.</li>
+<li><b>L2 unificada:</b> reparte dinámicamente la capacidad según lo que el programa necesite (más código o más datos), aprovechando mejor el espacio; su latencia ya es mayor, así que el conflicto de puertos importa menos.</li>
+</ol></div></details>
+</article><article class="ex" id="ej44" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">44</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.4–9.7</span></header>
+  <div class="q">Un procesador con direcciones de 32 bits tiene una caché de datos de <b>32 KB</b>, <b>correspondencia directa</b>, con líneas de <b>64 bytes</b>. ¿Cuántas líneas tiene y cuántos bits tienen los campos de etiqueta (tag), índice y desplazamiento (offset)?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Líneas:</b> 32 KB / 64 B = 2¹⁵ / 2⁶ = <b>512 líneas</b>.</li>
+<li><b>Offset:</b> log₂(64) = <b>6 bits</b> (selecciona el byte dentro de la línea).</li>
+<li><b>Índice:</b> log₂(512) = <b>9 bits</b> (selecciona la línea).</li>
+<li><b>Tag:</b> 32 − 9 − 6 = <b>17 bits</b>.</li>
+</ol></div></details>
+</article><article class="ex" id="ej45" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">45</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.7</span></header>
+  <div class="q">Para la misma caché (32 KB, líneas de 64 B, direcciones de 32 bits) calcule los campos si es a) asociativa por conjuntos de <b>4 vías</b> y b) <b>totalmente asociativa</b>. c) ¿Qué efecto tiene aumentar la asociatividad sobre la tasa de fallos y el tiempo de acierto?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>4 vías:</b> conjuntos = 512 / 4 = 128 → índice 7 bits; offset 6 → tag = 32 − 7 − 6 = <b>19 bits</b>.</li>
+<li><b>Totalmente asociativa:</b> un solo conjunto → índice 0 bits → tag = 32 − 6 = <b>26 bits</b>; hay que comparar las 512 etiquetas en paralelo.</li>
+<li><b>Efecto:</b> más asociatividad reduce los fallos por conflicto (la tasa de fallos baja), pero aumenta el número de comparadores, el ancho del multiplexor de salida y el tamaño del tag, lo que suele alargar el tiempo de acierto y el consumo.</li>
+</ol></div></details>
+</article><article class="ex" id="ej46" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">46</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.11</span></header>
+  <div class="q">Calcule el tamaño del <b>arreglo de etiquetas</b> (tag array) de la caché de 4 vías del ejercicio anterior si es <b>write-back</b> (cada entrada lleva tag, bit de validez y bit sucio). ¿Y si además se agregan 2 bits por línea para LRU? Exprese el resultado en bits y bytes y como porcentaje del arreglo de datos.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Entrada:</b> tag 19 + válido 1 + sucio 1 = 21 bits.</li>
+<li><b>Total:</b> 21 × 512 líneas = 10 752 bits = <b>1344 bytes</b> (≈ 4.1 % de los 32 KB de datos).</li>
+<li><b>Con LRU:</b> 23 bits × 512 = 11 776 bits = <b>1472 bytes</b> (≈ 4.5 %).</li>
+<li><b>Nota:</b> una caché write-through no necesita bit sucio (20 bits por entrada sin LRU).</li>
+</ol></div></details>
+</article><article class="ex" id="ej47" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">47</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.4</span></header>
+  <div class="q">Para la caché de correspondencia directa de 32 KB con líneas de 64 B (tag 17, índice 9, offset 6), descomponga la dirección <code>0x1234ABCD</code> en tag, índice y offset.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Binario:</b> 0x1234ABCD = 0001 0010 0011 0100 1010 1011 1100 1101.</li>
+<li><b>Offset</b> (6 bits menos significativos): 001101 = <b>0x0D (13)</b>.</li>
+<li><b>Índice</b> (bits 14–6): (0x1234ABCD ≫ 6) & 0x1FF = <b>0x0AF (175)</b>.</li>
+<li><b>Tag</b> (bits 31–15): 0x1234ABCD ≫ 15 = <b>0x2469</b>.</li>
+<li><b>Verificación:</b> 0x2469 × 2¹⁵ + 175 × 2⁶ + 13 = 0x1234ABCD ✓.</li>
+</ol></div></details>
+</article><article class="ex" id="ej48" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">48</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 9 §9.7, §9.14</span></header>
+  <div class="q">Una caché diminuta de correspondencia directa tiene 4 líneas de 16 bytes (inicialmente vacía). Para la secuencia de direcciones de byte <code>0x00, 0x14, 0x40, 0x04, 0x84, 0x48, 0x10, 0x44</code>: a) indique para cada acceso el bloque, índice, tag y si es acierto o fallo; b) calcule la tasa de aciertos; c) clasifique los fallos (obligatorios, capacidad, conflicto).</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Campos:</b> offset 4 bits, índice 2 bits → bloque = dir ≫ 4; índice = bloque mod 4; tag = dir ≫ 6.</li>
+<li><b>Simulación:</b>
+<pre><code>Dir   Bloque Índice Tag  Resultado
+0x00    0      0     0   Fallo (obligatorio)
+0x14    1      1     0   Fallo (obligatorio)
+0x40    4      0     1   Fallo (obligatorio), expulsa bloque 0
+0x04    0      0     0   Fallo (conflicto), expulsa bloque 4
+0x84    8      0     2   Fallo (obligatorio), expulsa bloque 0
+0x48    4      0     1   Fallo (conflicto), expulsa bloque 8
+0x10    1      1     0   Acierto
+0x44    4      0     1   Acierto</code></pre></li>
+<li><b>Tasa de aciertos:</b> 2/8 = <b>25 %</b>.</li>
+<li><b>Clasificación:</b> 4 obligatorios (primera referencia a los bloques 0, 1, 4, 8) y 2 de conflicto. No hay de capacidad: solo se usan 4 bloques distintos y caben en 4 líneas; el problema es que 0, 4 y 8 compiten por la línea 0.</li>
+</ol></div></details>
+</article><article class="ex" id="ej49" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">49</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 9 §9.7–9.8</span></header>
+  <div class="q">Repita la secuencia del ejercicio anterior para: a) una caché asociativa de <b>2 vías</b> (2 conjuntos × 2 líneas de 16 B) con reemplazo LRU; b) una caché <b>totalmente asociativa</b> de 4 líneas con LRU. Compare las tasas de aciertos.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Bloques accedidos:</b> 0, 1, 4, 0, 8, 4, 1, 4. En 2 vías, conjunto = bloque mod 2 (0, 4, 8 → conjunto 0; 1 → conjunto 1).</li>
+<li><b>2 vías, LRU:</b>
+<pre><code>Bloque 0: F   conj0 = {0}
+Bloque 1: F   conj1 = {1}
+Bloque 4: F   conj0 = {0,4}   (LRU: 0)
+Bloque 0: A   conj0 = {0,4}   (LRU: 4)
+Bloque 8: F   expulsa 4 → {0,8} (LRU: 0)
+Bloque 4: F   expulsa 0 → {8,4} (LRU: 8)
+Bloque 1: A
+Bloque 4: A</code></pre> Aciertos 3/8 = <b>37.5 %</b>.</li>
+<li><b>Totalmente asociativa (4 líneas):</b> 0 F, 1 F, 4 F, 0 A, 8 F (cabe: {0,1,4,8}), 4 A, 1 A, 4 A → 4/8 = <b>50 %</b>. Solo quedan los 4 fallos obligatorios.</li>
+<li><b>Conclusión:</b> 25 % → 37.5 % → 50 %: la asociatividad elimina fallos de conflicto.</li>
+</ol></div></details>
+</article><article class="ex" id="ej50" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">50</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 (problema 9.11)</span></header>
+  <div class="q">La caché A tiene tiempo de acierto de 2 ns y tasa de fallos de 6 %. Un rediseño (caché B) reduce la tasa de fallos a 3 % pero sube el tiempo de acierto a 3 ns. ¿Para qué valores del tiempo de fallo T_miss es mejor la caché B?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Planteo</b> (T_medio = T_hit·P_hit + T_miss·P_miss): B es mejor si 3 × 0.97 + 0.03·T_miss &lt; 2 × 0.94 + 0.06·T_miss.</li>
+<li><b>Desarrollo:</b> 2.91 + 0.03 T &lt; 1.88 + 0.06 T → 1.03 &lt; 0.03 T → <b>T_miss &gt; 34.3 ns</b>.</li>
+<li><b>Interpretación:</b> cuanto más caro es un fallo, más conviene sacrificar tiempo de acierto para reducir la tasa de fallos.</li>
+</ol></div></details>
+</article><article class="ex" id="ej51" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">51</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.9</span></header>
+  <div class="q">a) Explique las políticas <b>write-through</b> y <b>write-back</b>, y qué es el bit sucio. b) Un lazo escribe 1000 veces en la misma variable de 8 bytes (siempre acierta en la caché, líneas de 64 B); al final la línea se expulsa. ¿Cuántos bytes se escriben en memoria principal con cada política? c) ¿Qué ventaja tiene write-through?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Write-through:</b> cada escritura actualiza la caché y la memoria principal. <b>Write-back:</b> solo se actualiza la caché; la línea se marca <i>sucia</i> y se escribe en memoria cuando se expulsa.</li>
+<li><b>Write-through:</b> 1000 escrituras × 8 B = <b>8000 bytes</b> de tráfico.</li>
+<li><b>Write-back:</b> una sola escritura de la línea completa al expulsarla = <b>64 bytes</b>.</li>
+<li><b>Ventaja de write-through:</b> la memoria está siempre actualizada (más simple; las expulsiones no requieren escritura, útil para coherencia y E/S); no necesita bit sucio. Suele usarse con un buffer de escritura para ocultar la latencia.</li>
+</ol></div></details>
+</article><article class="ex" id="ej52" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">52</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.8</span></header>
+  <div class="q">Una caché totalmente asociativa de 3 líneas, inicialmente vacía, recibe la secuencia de bloques <code>A B C A D A B E</code>. Simule con reemplazo <b>LRU</b> y <b>FIFO</b> y compare aciertos. ¿Cuántos bits por línea se necesitan para implementar LRU con contadores de edad en una caché de 4 vías?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>LRU</b> (lista de menos a más reciente):
+<pre><code>A F [A]      B F [A B]    C F [A B C]
+A A [B C A]  D F expulsa B → [C A D]
+A A [C D A]  B F expulsa C → [D A B]
+E F expulsa D → [A B E]</code></pre> 2 aciertos.</li>
+<li><b>FIFO</b> (orden de llegada):
+<pre><code>A F, B F, C F  cola [A B C]
+A A
+D F expulsa A → [B C D]
+A F expulsa B → [C D A]
+B F expulsa C → [D A B]
+E F expulsa D → [A B E]</code></pre> 1 acierto.</li>
+<li><b>Comparación:</b> LRU aprovecha la localidad temporal (A se reutiliza y se mantiene); FIFO expulsó A justo antes de necesitarlo.</li>
+<li><b>Bits LRU (4 vías):</b> un contador de edad de log₂4 = <b>2 bits por línea</b> (8 por conjunto). El mínimo teórico para codificar los 4! = 24 órdenes es ⌈log₂24⌉ = 5 bits por conjunto.</li>
+</ol></div></details>
+</article><article class="ex" id="ej53" data-sec="E" data-tipo="P">
+  <header class="ex-h"><span class="num">53</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.15</span></header>
+  <div class="q">Un sistema tiene L1 (1 ns, tasa de aciertos 95 %), L2 (10 ns, tasa de aciertos <i>local</i> 90 %) y memoria principal (100 ns). a) Calcule el tiempo medio de acceso. b) Compare con el sistema sin L2. c) ¿Cuál es la tasa de fallos global?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Tiempo efectivo de un fallo en L1</b> (lo que ve L1 = tiempo medio de L2): 0.9 × 10 + 0.1 × 100 = 9 + 10 = 19 ns.</li>
+<li><b>Tiempo medio:</b> 0.95 × 1 + 0.05 × 19 = 0.95 + 0.95 = <b>1.9 ns</b>.</li>
+<li><b>Sin L2:</b> 0.95 × 1 + 0.05 × 100 = <b>5.95 ns</b> → la L2 da una mejora de 3.1×.</li>
+<li><b>Fallo global:</b> 0.05 × 0.10 = <b>0.5 %</b> de los accesos llegan a memoria principal.</li>
+</ol></div></details>
+</article><article class="ex" id="ej54" data-sec="E" data-tipo="T">
+  <header class="ex-h"><span class="num">54</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 9 §9.10–9.14</span></header>
+  <div class="q">a) Describa cómo la lógica de acierto/fallo de una caché asociativa por conjuntos determina un acierto (tag array, comparadores, bit de validez, multiplexor). b) ¿Por qué se pueden leer el tag array y el data array en paralelo y qué se gana? c) Defina las tres categorías de fallos (las "3 C") y qué cambio de diseño reduce cada una.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Acierto:</b> el índice selecciona un conjunto; se leen las etiquetas de todas sus vías y se comparan en paralelo con el tag de la dirección. Hay acierto si alguna coincide <i>y</i> su bit de validez está en 1; la señal de la vía que coincide controla el multiplexor que entrega el dato.</li>
+<li><b>Paralelo:</b> leyendo los datos de todas las vías a la vez que las etiquetas, la comparación y la lectura se solapan; el tiempo de acierto ≈ max(tag+comparación, datos) + mux, en vez de la suma. Costo: más energía (se leen datos que se descartan).</li>
+<li><b>3 C:</b> <i>obligatorios</i> (primera referencia a un bloque; se reducen con líneas más largas / prefetch); <i>de capacidad</i> (el conjunto de trabajo no cabe; se reducen con más capacidad); <i>de conflicto</i> (demasiados bloques mapeados al mismo conjunto; se reducen con más asociatividad).</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-F" data-sec="F">
+<div class="sec-h"><span class="sec-code">F</span><div><h2>Memoria virtual</h2><p>Arquitectura · cap. 10 · ejercicios 55–64</p></div></div>
+<article class="ex" id="ej55" data-sec="F" data-tipo="T">
+  <header class="ex-h"><span class="num">55</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.2–10.4</span></header>
+  <div class="q">¿Qué problemas resuelve la <b>memoria virtual</b>? Explique la diferencia entre <b>paginación por demanda</b> y <b>swapping</b>.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Problemas que resuelve:</b> (1) permite que los programas usen más memoria que la física, usando el disco como respaldo; (2) da a cada proceso su propio espacio de direcciones (protección y aislamiento); (3) reubicación: el programa puede cargarse en cualquier marco físico; (4) permite compartir páginas entre procesos.</li>
+<li><b>Paginación por demanda:</b> solo las páginas que se usan se traen a memoria, al momento del primer acceso (fallo de página). Un proceso puede ejecutarse con parte de sus páginas en disco.</li>
+<li><b>Swapping:</b> se transfiere el espacio de direcciones completo de un proceso entre disco y memoria; un proceso está totalmente dentro o totalmente fuera.</li>
+</ol></div></details>
+</article><article class="ex" id="ej56" data-sec="F" data-tipo="P">
+  <header class="ex-h"><span class="num">56</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.3, §10.5</span></header>
+  <div class="q">Un sistema tiene direcciones virtuales de 32 bits, páginas de 4 KB y 1 GB de memoria física. a) ¿Cuántos bits tienen el VPN, el offset y el PPN? b) Una tabla de páginas plana tiene una entrada por página virtual con PPN, bit válido y bit sucio. ¿Cuántas entradas tiene y cuánto ocupa si cada entrada se redondea a 4 bytes?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Offset:</b> log₂(4096) = <b>12 bits</b>.</li>
+<li><b>VPN:</b> 32 − 12 = <b>20 bits</b> → 2²⁰ ≈ 1 M páginas virtuales.</li>
+<li><b>PPN:</b> memoria física 2³⁰ → dirección física de 30 bits → PPN = 30 − 12 = <b>18 bits</b>.</li>
+<li><b>Entrada:</b> 18 + 1 + 1 = 20 bits → se redondea a 4 bytes.</li>
+<li><b>Tabla:</b> 2²⁰ × 4 B = <b>4 MB por proceso</b>.</li>
+</ol></div></details>
+</article><article class="ex" id="ej57" data-sec="F" data-tipo="P">
+  <header class="ex-h"><span class="num">57</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.3</span></header>
+  <div class="q">Con páginas de 4 KB y la tabla de páginas siguiente (VPN en hexadecimal):
+<table class="tbl"><tr><th>VPN</th><th>Válido</th><th>PPN</th></tr>
+<tr><td>0x00000</td><td>1</td><td>0x005</td></tr><tr><td>0x00001</td><td>0</td><td>(en disco)</td></tr>
+<tr><td>0x00012</td><td>1</td><td>0x3A1</td></tr><tr><td>0x00013</td><td>1</td><td>0x0F0</td></tr></table>
+Traduzca a dirección física: a) 0x00012ABC; b) 0x00001F00; c) 0x00013004; d) 0x00000FFF.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Método:</b> VPN = dirección ≫ 12 (5 dígitos hex superiores), offset = 3 dígitos hex inferiores; dirección física = PPN concatenado con offset.</li>
+<li>a) VPN 0x00012 → PPN 0x3A1, offset 0xABC → <b>0x3A1ABC</b>.</li>
+<li>b) VPN 0x00001 → inválido → <b>fallo de página</b>: el SO trae la página del disco, actualiza la tabla y se reintenta la instrucción.</li>
+<li>c) VPN 0x00013 → PPN 0x0F0, offset 0x004 → <b>0x0F0004</b>.</li>
+<li>d) VPN 0x00000 → PPN 0x005, offset 0xFFF → <b>0x005FFF</b>. El offset nunca se traduce.</li>
+</ol></div></details>
+</article><article class="ex" id="ej58" data-sec="F" data-tipo="P">
+  <header class="ex-h"><span class="num">58</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 10 §10.5</span></header>
+  <div class="q">Un sistema de 32 bits con páginas de 4 KB usa una tabla de páginas de <b>dos niveles</b> (10 bits para el primer nivel, 10 para el segundo, 12 de offset) con entradas de 4 bytes. Un proceso usa 8 MB de código y datos al inicio de su espacio y 4 MB de pila al final. a) ¿Cuánto ocupa cada tabla? b) ¿Cuánta memoria ocupa su tabla de páginas? c) Compare con la tabla plana.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Tamaño de cada tabla:</b> 2¹⁰ entradas × 4 B = 4 KB (cabe exactamente en una página). Cada tabla de segundo nivel cubre 1024 × 4 KB = 4 MB.</li>
+<li><b>Código/datos:</b> 8 MB / 4 MB = 2 tablas de segundo nivel.</li>
+<li><b>Pila:</b> 4 MB → 1 tabla de segundo nivel (suponiendo alineación).</li>
+<li><b>Total:</b> 1 tabla de primer nivel + 3 de segundo = 4 × 4 KB = <b>16 KB</b>. Las entradas de primer nivel sin uso se marcan inválidas y no tienen tabla.</li>
+<li><b>Plana:</b> 4 MB → ahorro de 256×. Costo: un acceso adicional a memoria en cada recorrido de la tabla (fallo de TLB).</li>
+</ol></div></details>
+</article><article class="ex" id="ej59" data-sec="F" data-tipo="P">
+  <header class="ex-h"><span class="num">59</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.5</span></header>
+  <div class="q">En un sistema con direcciones virtuales de 64 bits, páginas de 4 KB y entradas de 8 bytes: a) ¿cuánto ocuparía una tabla de páginas plana? b) Si cada tabla de una jerarquía multinivel debe ocupar exactamente una página, ¿cuántos niveles se requieren? c) ¿Cuántos niveles si solo se usan 48 bits de dirección virtual?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Plana:</b> VPN de 64 − 12 = 52 bits → 2⁵² entradas × 8 B = 2⁵⁵ B = <b>32 PB</b> (petabytes): imposible.</li>
+<li><b>Entradas por tabla:</b> 4096 / 8 = 512 = 2⁹ → cada nivel resuelve 9 bits.</li>
+<li><b>Niveles (64 bits):</b> ⌈52 / 9⌉ = <b>6 niveles</b>.</li>
+<li><b>Con 48 bits:</b> VPN de 36 bits → 36 / 9 = <b>4 niveles</b> (lo que hace x86-64). Más niveles implican recorridos de tabla más lentos, de ahí la importancia del TLB.</li>
+</ol></div></details>
+</article><article class="ex" id="ej60" data-sec="F" data-tipo="T">
+  <header class="ex-h"><span class="num">60</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.6</span></header>
+  <div class="q">¿Qué es el <b>TLB</b> (Translation Lookaside Buffer), por qué es necesario y qué contiene cada una de sus entradas? ¿Qué sucede ante un fallo de TLB?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Función:</b> caché pequeña y rápida de traducciones VPN → PPN recientes. Sin él, cada acceso a memoria requeriría uno o más accesos adicionales a la tabla de páginas.</li>
+<li><b>Entrada:</b> VPN (o parte de él como etiqueta), PPN, bit válido, bit sucio y bits de protección (lectura/escritura/ejecución, usuario/supervisor).</li>
+<li><b>Fallo de TLB:</b> se recorre la tabla de páginas (por hardware o por software, según el sistema) para obtener la traducción y se carga en el TLB, reemplazando una entrada. Si la entrada de la tabla es inválida, se produce un fallo de página.</li>
+</ol></div></details>
+</article><article class="ex" id="ej61" data-sec="F" data-tipo="P">
+  <header class="ex-h"><span class="num">61</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.6</span></header>
+  <div class="q">El TLB tiene una tasa de aciertos de 98 % y tiempo de acceso de 1 ns; un acceso a memoria principal tarda 50 ns. Calcule el tiempo efectivo de acceso (sin cachés de datos) si a) la tabla de páginas es de un nivel (un acceso a memoria extra en un fallo de TLB); b) es de dos niveles.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Acierto de TLB:</b> 1 + 50 = 51 ns. <b>Fallo (1 nivel):</b> 1 + 50 (tabla) + 50 (dato) = 101 ns.</li>
+<li><b>a)</b> 0.98 × 51 + 0.02 × 101 = 49.98 + 2.02 = <b>52.0 ns</b> (solo 4 % peor que sin traducción).</li>
+<li><b>b)</b> Fallo = 1 + 2 × 50 + 50 = 151 ns → 0.98 × 51 + 0.02 × 151 = 49.98 + 3.02 = <b>53.0 ns</b>.</li>
+<li><b>Sin TLB</b> (1 nivel) serían 100 ns: el TLB casi duplica el rendimiento de memoria.</li>
+</ol></div></details>
+</article><article class="ex" id="ej62" data-sec="F" data-tipo="P">
+  <header class="ex-h"><span class="num">62</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.6</span></header>
+  <div class="q">Un TLB de 64 entradas, asociativo de 4 vías, traduce direcciones virtuales de 32 bits con páginas de 4 KB. a) ¿Cuántos conjuntos tiene y cuántos bits de índice y de etiqueta usa? b) ¿Cuál es su alcance (<i>TLB reach</i>)? c) ¿Cómo cambia el alcance con páginas de 2 MB?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Conjuntos:</b> 64 / 4 = 16 → índice de <b>4 bits</b> (los bits bajos del VPN).</li>
+<li><b>Etiqueta:</b> VPN de 20 bits − 4 = <b>16 bits</b>.</li>
+<li><b>Alcance:</b> 64 × 4 KB = <b>256 KB</b> de memoria accesible sin fallos de TLB.</li>
+<li><b>Con páginas de 2 MB:</b> 64 × 2 MB = <b>128 MB</b>: las páginas grandes reducen drásticamente los fallos de TLB para conjuntos de trabajo grandes.</li>
+</ol></div></details>
+</article><article class="ex" id="ej63" data-sec="F" data-tipo="T">
+  <header class="ex-h"><span class="num">63</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 10 §10.7</span></header>
+  <div class="q">Explique cómo la memoria virtual proporciona <b>protección</b> entre procesos y dentro de un proceso. ¿Cómo se comparten páginas entre procesos (p. ej. una biblioteca dinámica) sin perder la protección?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Entre procesos:</b> cada proceso tiene su propia tabla de páginas; un proceso solo puede generar direcciones virtuales que su tabla traduce, así que no puede ver los marcos de otro. Cambiar de proceso implica cambiar el registro base de la tabla (y vaciar o etiquetar el TLB).</li>
+<li><b>Dentro de un proceso:</b> bits de permiso por página (lectura, escritura, ejecución) y de modo (usuario/supervisor) en cada entrada de la tabla y del TLB; una violación genera una excepción que maneja el SO (p. ej. escribir sobre código).</li>
+<li><b>Compartir:</b> las entradas de las tablas de varios procesos apuntan al mismo marco físico, típicamente con permisos de solo lectura/ejecución (bibliotecas dinámicas), o con <i>copy-on-write</i> para datos.</li>
+</ol></div></details>
+</article><article class="ex" id="ej64" data-sec="F" data-tipo="P">
+  <header class="ex-h"><span class="num">64</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 10 §10.8</span></header>
+  <div class="q">Una caché L1 de datos es <b>virtualmente indexada, físicamente etiquetada</b> (VIPT), con líneas de 64 B y páginas de 4 KB. a) ¿Qué ventaja tiene VIPT frente a una caché físicamente indexada? b) Si la caché es de 32 KB y 8 vías, ¿puede indexarse sólo con bits del offset de página? c) ¿Y si fuera de 64 KB y 8 vías? ¿Qué problema aparece y cómo se podría resolver?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Ventaja:</b> el índice se obtiene de la dirección virtual, así que la lectura del conjunto se hace en paralelo con la traducción en el TLB; al final se compara el tag físico. Se oculta la latencia de traducción y se conserva la protección (tags físicos).</li>
+<li><b>32 KB, 8 vías:</b> tamaño por vía = 32 KB / 8 = 4 KB → índice + offset = 12 bits = offset de página. Esos bits no cambian con la traducción → <b>sí</b>, sin problemas.</li>
+<li><b>64 KB, 8 vías:</b> 8 KB por vía → 13 bits; el bit 12 pertenece al VPN y puede diferir de la dirección física → dos direcciones virtuales que mapean a la misma física podrían quedar en conjuntos distintos (<b>sinónimos/aliasing</b>).</li>
+<li><b>Soluciones:</b> aumentar la asociatividad (16 vías mantiene 4 KB por vía), usar páginas más grandes, o que el SO restrinja el mapeo (<i>page coloring</i>).</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-G" data-sec="G">
+<div class="sec-h"><span class="sec-code">G</span><div><h2>Entrada/Salida</h2><p>Arquitectura · cap. 11 · ejercicios 65–72</p></div></div>
+<article class="ex" id="ej65" data-sec="G" data-tipo="T">
+  <header class="ex-h"><span class="num">65</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 11 §11.3</span></header>
+  <div class="q">¿Qué es un <b>bus de E/S</b>? Compare buses <b>síncronos</b> y <b>asíncronos</b> y explique qué es la <b>arbitración</b> del bus y el riesgo de inanición en políticas de prioridad fija.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Bus:</b> conjunto compartido de líneas (datos, direcciones, control) que conecta procesador, memoria y dispositivos; su ancho de banda se reparte entre todos.</li>
+<li><b>Síncrono:</b> las transferencias se sincronizan con un reloj común; protocolo simple y rápido, pero la longitud y la cantidad de dispositivos están limitadas por el desfase de reloj. <b>Asíncrono:</b> usa protocolo de <i>handshake</i> (solicitud/reconocimiento); admite dispositivos de velocidades distintas y buses más largos, con más sobrecarga por transferencia.</li>
+<li><b>Arbitración:</b> política que decide qué dispositivo usa el bus cuando varios lo solicitan (prioridad fija como SCSI, round-robin, etc.). Con prioridad fija, un dispositivo de baja prioridad puede sufrir <b>inanición</b> si los de alta prioridad lo solicitan continuamente.</li>
+</ol></div></details>
+</article><article class="ex" id="ej66" data-sec="G" data-tipo="P">
+  <header class="ex-h"><span class="num">66</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 11 §11.3</span></header>
+  <div class="q">Un bus síncrono de 64 bits funciona a 200 MHz. Una lectura en ráfaga usa 1 ciclo para enviar la dirección, 4 ciclos de datos (32 bytes) y 1 ciclo de recuperación. a) ¿Cuál es el ancho de banda pico del bus? b) ¿Cuál es el ancho de banda sostenido para lecturas en ráfaga? c) ¿Qué pasa si cada transacción transfiere solo 8 bytes?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Ciclo:</b> 1/200 MHz = 5 ns.</li>
+<li><b>Pico:</b> 8 B por ciclo × 200 M ciclos/s = <b>1.6 GB/s</b>.</li>
+<li><b>Ráfaga:</b> 32 B cada 6 ciclos = 32 B / 30 ns ≈ <b>1.07 GB/s</b> (67 % del pico).</li>
+<li><b>8 B por transacción:</b> 1 + 1 + 1 = 3 ciclos → 8 B / 15 ns ≈ <b>533 MB/s</b>: la sobrecarga de dirección y recuperación penaliza las transferencias pequeñas.</li>
+</ol></div></details>
+</article><article class="ex" id="ej67" data-sec="G" data-tipo="T">
+  <header class="ex-h"><span class="num">67</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 11 §11.4</span></header>
+  <div class="q">Compare la E/S por <b>sondeo (polling)</b> con la E/S por <b>interrupciones</b>. Describa los pasos que sigue el procesador desde que se activa una interrupción hasta que se reanuda el programa interrumpido. ¿Para qué sirven las prioridades y el enmascaramiento de interrupciones?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Polling:</b> el procesador consulta periódicamente el registro de estado del dispositivo; simple, pero gasta ciclos aunque el dispositivo no tenga nada que reportar. <b>Interrupciones:</b> el dispositivo avisa cuando necesita atención; la CPU trabaja en otra cosa mientras tanto.</li>
+<li><b>Pasos:</b> (1) el dispositivo activa la línea de interrupción; (2) la CPU termina (o anula) la instrucción en curso; (3) guarda el PC y el estado (registros de estado/modo); (4) pasa a modo supervisor y salta a la rutina de servicio indicada por el vector de interrupción; (5) la rutina guarda los registros que usará, atiende el dispositivo y reconoce la interrupción; (6) restaura registros y ejecuta la instrucción de retorno, que recupera PC y estado.</li>
+<li><b>Prioridades/enmascaramiento:</b> permiten que interrupciones urgentes (p. ej. temporizador, disco) interrumpan a las menos urgentes y que el SO deshabilite temporalmente interrupciones en secciones críticas.</li>
+</ol></div></details>
+</article><article class="ex" id="ej68" data-sec="G" data-tipo="P">
+  <header class="ex-h"><span class="num">68</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 11 §11.4</span></header>
+  <div class="q">Un procesador de 1 GHz gasta 400 ciclos en cada operación de sondeo. a) Un ratón se sondea 30 veces por segundo: ¿qué fracción de la CPU consume? b) Un disco transfiere en bloques de 16 bytes a 8 MB/s y debe sondearse a la velocidad de transferencia para no perder datos: ¿qué fracción consume? c) Con interrupciones (500 ciclos por interrupción) y el disco activo solo el 10 % del tiempo, ¿qué fracción consume? ¿Y si el disco estuviera activo el 100 % del tiempo?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Ratón:</b> 30 × 400 = 12 000 ciclos/s → 12 000 / 10⁹ = <b>0.0012 %</b>. Polling es razonable.</li>
+<li><b>Disco por polling:</b> 8 × 10⁶ / 16 = 500 000 sondeos/s × 400 = 2 × 10⁸ ciclos/s → <b>20 %</b> de la CPU, aunque el disco esté ocioso.</li>
+<li><b>Disco con interrupciones (10 % activo):</b> 0.1 × 500 000 × 500 = 2.5 × 10⁷ → <b>2.5 %</b>.</li>
+<li><b>100 % activo:</b> 500 000 × 500 = 2.5 × 10⁸ → <b>25 %</b>, peor que el polling. Para dispositivos de alto ancho de banda la solución es <b>DMA</b> (una interrupción por bloque grande, no por cada 16 B).</li>
+</ol></div></details>
+</article><article class="ex" id="ej69" data-sec="G" data-tipo="T">
+  <header class="ex-h"><span class="num">69</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 11 §11.5</span></header>
+  <div class="q">Explique la <b>E/S mapeada en memoria</b> y compárela con el uso de instrucciones especiales de E/S (espacio de puertos). ¿Por qué las direcciones de los registros de dispositivos deben marcarse como no cacheables?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Mapeada en memoria:</b> los registros de control, estado y datos de los dispositivos ocupan direcciones del espacio de memoria; se acceden con instrucciones normales de carga/almacenamiento y se protegen con el mismo mecanismo de memoria virtual.</li>
+<li><b>Instrucciones de E/S:</b> espacio de direcciones separado con instrucciones dedicadas (p. ej. IN/OUT de x86); no consume espacio de memoria pero añade instrucciones a la ISA.</li>
+<li><b>No cacheable:</b> un registro de estado cambia por acción del dispositivo; si se leyera desde la caché, la CPU vería un valor viejo, y una escritura en caché write-back podría no llegar nunca al dispositivo. Además, leer o escribir algunos registros tiene efectos secundarios, así que cada acceso debe llegar realmente al dispositivo.</li>
+</ol></div></details>
+</article><article class="ex" id="ej70" data-sec="G" data-tipo="P">
+  <header class="ex-h"><span class="num">70</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 11 §11.6</span></header>
+  <div class="q">Un dispositivo transfiere 16 MB/s (1 MB = 2²⁰ B) a un procesador de 1 GHz. a) Con E/S programada, la CPU mueve cada palabra de 4 bytes con un costo de 50 ciclos: ¿qué fracción de la CPU consume? b) Con <b>DMA</b> en bloques de 4 KB, configurar cada transferencia cuesta 1000 ciclos y atender la interrupción de fin 500 ciclos: ¿qué fracción consume? c) ¿Qué problema de coherencia puede introducir el DMA con las cachés?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Programada:</b> 16 × 2²⁰ / 4 = 4 194 304 palabras/s × 50 = 2.1 × 10⁸ ciclos/s → <b>≈ 21 %</b>.</li>
+<li><b>DMA:</b> bloques/s = 16 × 2²⁰ / 4096 = 4096 → 4096 × (1000 + 500) = 6.14 × 10⁶ ciclos/s → <b>≈ 0.61 %</b>. El controlador DMA mueve los datos directamente entre dispositivo y memoria.</li>
+<li><b>Coherencia:</b> el DMA escribe en memoria principal y la caché puede tener una copia vieja de esas líneas; o la caché (write-back) puede tener datos sucios que el DMA no ve al leer. Se resuelve invalidando/vaciando líneas desde el SO, usando buffers no cacheables, o con hardware que espía (<i>snoop</i>) las transferencias DMA.</li>
+</ol></div></details>
+</article><article class="ex" id="ej71" data-sec="G" data-tipo="P">
+  <header class="ex-h"><span class="num">71</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 11 §11.8</span></header>
+  <div class="q">Un disco gira a 7200 r/min, tiene tiempo medio de búsqueda (<i>seek</i>) de 8 ms, 500 sectores de 512 B por pista y una sobrecarga del controlador de 0.2 ms. Calcule el tiempo medio para leer un sector. ¿Qué componente domina?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Rotación:</b> 60 s / 7200 = 8.333 ms por vuelta.</li>
+<li><b>Latencia rotacional media:</b> media vuelta = <b>4.167 ms</b>.</li>
+<li><b>Transferencia:</b> 8.333 ms / 500 = <b>0.0167 ms</b>.</li>
+<li><b>Total:</b> 8 + 4.167 + 0.0167 + 0.2 ≈ <b>12.38 ms</b>.</li>
+<li><b>Dominan</b> la búsqueda y la latencia rotacional (≈ 98 %); por eso conviene leer muchos sectores contiguos por acceso y planificar las solicitudes para reducir los desplazamientos del cabezal.</li>
+</ol></div></details>
+</article><article class="ex" id="ej72" data-sec="G" data-tipo="P">
+  <header class="ex-h"><span class="num">72</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 11 §11.8.2</span></header>
+  <div class="q">El cabezal de un disco está en la pista 50 y se movía hacia pistas mayores. La cola de solicitudes es: <code>82, 17, 43, 140, 24, 16, 190</code>. Calcule el número total de pistas recorridas con: a) <b>FCFS</b>; b) <b>SSTF</b>; c) <b>LOOK</b>.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>FCFS:</b> 50→82 (32) →17 (65) →43 (26) →140 (97) →24 (116) →16 (8) →190 (174) = <b>518 pistas</b>.</li>
+<li><b>SSTF</b> (siempre la más cercana): 50→43 (7) →24 (19) →17 (7) →16 (1) →82 (66) →140 (58) →190 (50) = <b>208 pistas</b>. Riesgo: inanición de solicitudes lejanas.</li>
+<li><b>LOOK</b> (sube hasta la última solicitud y luego baja): 50→82 (32) →140 (58) →190 (50) →43 (147) →24 (19) →17 (7) →16 (1) = <b>314 pistas</b>. Evita la inanición y da tiempos más predecibles.</li>
+<li><b>Comparación:</b> SSTF &lt; LOOK &lt; FCFS en recorrido para esta cola; FCFS es el más simple de implementar.</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-H" data-sec="H">
+<div class="sec-h"><span class="sec-code">H</span><div><h2>Multiprocesadores</h2><p>Arquitectura · cap. 12 · ejercicios 73–80</p></div></div>
+<article class="ex" id="ej73" data-sec="H" data-tipo="T">
+  <header class="ex-h"><span class="num">73</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">Carter cap. 12 §12.3</span></header>
+  <div class="q">¿Qué es la <b>aceleración (speedup)</b> en un multiprocesador y cuáles son las tres razones principales por las que suele ser menor que lineal? Explique dos causas de <b>aceleración superlineal</b>.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Speedup:</b> S(n) = T(1 procesador) / T(n procesadores) del mismo tipo; ideal (lineal) S = n.</li>
+<li><b>Sub-lineal:</b> (1) comunicación entre procesadores para intercambiar valores; (2) sincronización (p. ej. barreras entre fases); (3) desbalance de carga: algunos procesadores terminan antes y quedan ociosos.</li>
+<li><b>Superlineal:</b> (1) mayor caché total: la porción de datos de cada procesador cabe en su caché, reduciendo la latencia media; (2) mejor estructura: algunos algoritmos de búsqueda hacen menos trabajo total en paralelo porque descartan posibilidades antes.</li>
+</ol></div></details>
+</article><article class="ex" id="ej74" data-sec="H" data-tipo="P">
+  <header class="ex-h"><span class="num">74</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 1 §1.8 y cap. 12 §12.3</span></header>
+  <div class="q">El 90 % del tiempo de un programa es perfectamente paralelizable y el 10 % es secuencial. Usando la ley de Amdahl calcule la aceleración y la eficiencia (S/n) con 8 y con 64 procesadores. ¿Cuál es la aceleración máxima posible?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Fórmula:</b> S = 1 / [(1 − f) + f/n], con f = 0.9.</li>
+<li><b>n = 8:</b> 1 / (0.1 + 0.1125) = 1 / 0.2125 ≈ <b>4.71</b>; eficiencia 4.71/8 ≈ <b>58.8 %</b>.</li>
+<li><b>n = 64:</b> 1 / (0.1 + 0.01406) ≈ <b>8.77</b>; eficiencia ≈ <b>13.7 %</b>.</li>
+<li><b>Máximo (n → ∞):</b> 1 / 0.1 = <b>10</b>. La parte secuencial limita la escalabilidad.</li>
+</ol></div></details>
+</article><article class="ex" id="ej75" data-sec="H" data-tipo="P">
+  <header class="ex-h"><span class="num">75</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 12 §12.3.1</span></header>
+  <div class="q">Un programa tarda 100 s en un procesador. En 4 procesadores el trabajo se divide en partes de 30, 25, 25 y 20 s, y al final hay una fase de sincronización/comunicación de 5 s. a) ¿Cuál es el tiempo paralelo, la aceleración y la eficiencia? b) ¿Cuánto se ganaría con un balance perfecto (y la misma sincronización)?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Tiempo paralelo:</b> lo determina el procesador más lento: 30 + 5 = <b>35 s</b>.</li>
+<li><b>Aceleración:</b> 100/35 ≈ <b>2.86</b>; eficiencia 2.86/4 ≈ <b>71.4 %</b>.</li>
+<li><b>Balance perfecto:</b> 25 + 5 = 30 s → S ≈ 3.33 (83 %). Sin la sincronización sería 4 (ideal).</li>
+<li><b>Conclusión:</b> el desbalance cuesta ~0.5 de aceleración y la comunicación otro ~0.67.</li>
+</ol></div></details>
+</article><article class="ex" id="ej76" data-sec="H" data-tipo="T">
+  <header class="ex-h"><span class="num">76</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 12 §12.4–12.7</span></header>
+  <div class="q">Compare: a) multiprocesadores de memoria <b>centralizada</b> vs <b>distribuida</b>; b) los modelos de programación de <b>paso de mensajes</b> vs <b>memoria compartida</b>. ¿Cuándo conviene cada uno?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Centralizada:</b> una sola memoria para todos; simple y sin copias múltiples en memoria, pero su ancho de banda no crece con los procesadores y la latencia de red se suma a cada acceso. Conviene con pocos procesadores (con cachés locales).</li>
+<li><b>Distribuida:</b> cada procesador tiene su memoria local; más ancho de banda total y menor latencia local, pero acceder a datos remotos requiere comunicación. Necesaria con muchos procesadores.</li>
+<li><b>Paso de mensajes:</b> comunicación explícita con SEND/RECEIVE; cada procesador tiene su propio espacio de direcciones; no hay problema de coherencia; el programador maneja la distribución de datos.</li>
+<li><b>Memoria compartida:</b> un único espacio de direcciones, comunicación implícita con cargas/almacenamientos; más fácil de programar, pero el hardware debe garantizar coherencia y consistencia.</li>
+</ol></div></details>
+</article><article class="ex" id="ej77" data-sec="H" data-tipo="P">
+  <header class="ex-h"><span class="num">77</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 12 §12.5</span></header>
+  <div class="q">Se suman 1 000 000 de números en 4 procesadores de un sistema de paso de mensajes. Cada suma tarda 1 ns y enviar un mensaje con un resultado parcial tarda 5 µs (un procesador recibe un mensaje a la vez). a) Escriba un pseudocódigo con SEND/RECEIVE. b) Calcule la aceleración con reducción lineal (todos envían a P0). c) Calcule la aceleración con reducción en árbol.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Pseudocódigo:</b>
+<pre><code>// Pi tiene su cuarta parte local (250 000 elementos)
+suma = Σ local[k]
+if (i != 0) SEND(suma, P0)
+else for j = 1..3 { RECEIVE(buf); suma += buf }</code></pre></li>
+<li><b>Secuencial:</b> 10⁶ × 1 ns = 1000 µs. <b>Local:</b> 250 000 × 1 ns = 250 µs.</li>
+<li><b>Lineal:</b> P0 recibe 3 mensajes uno tras otro: 3 × 5 µs = 15 µs (+3 ns) → 265 µs → S = 1000/265 ≈ <b>3.77</b>.</li>
+<li><b>Árbol:</b> paso 1: P1→P0 y P3→P2 en paralelo (5 µs); paso 2: P2→P0 (5 µs) → 260 µs → S ≈ <b>3.85</b>. Con P procesadores, la reducción en árbol requiere log₂P pasos en vez de P − 1.</li>
+</ol></div></details>
+</article><article class="ex" id="ej78" data-sec="H" data-tipo="P">
+  <header class="ex-h"><span class="num">78</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 12 §12.6.1–12.6.2</span></header>
+  <div class="q">Dos procesadores comparten memoria; inicialmente A = B = 0.
+<pre><code>P1:  A = 1;        P2:  B = 1;
+     print(B);          print(A);</code></pre>
+a) Bajo <b>consistencia fuerte (secuencial)</b>, ¿qué pares de valores impresos (P1, P2) son posibles? b) ¿Por qué (0, 0) podría aparecer con un modelo relajado y qué debe hacer el programador en ese caso?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Consistencia secuencial:</b> el resultado debe ser igual a algún intercalado de las operaciones respetando el orden de programa de cada procesador.</li>
+<li><b>Intercalados:</b> si P1 completa todo antes que P2 → (0, 1); si P2 completa antes → (1, 0); si las dos escrituras ocurren antes de ambas lecturas → (1, 1). <b>(0, 0) es imposible</b>: requeriría que cada lectura ocurra antes de la escritura del otro, y a la vez cada escritura antes de su propia lectura, un ciclo contradictorio.</li>
+<li><b>Relajado:</b> el hardware puede permitir que una lectura se adelante a una escritura anterior (p. ej. con buffers de escritura), y ambos ven 0. El programador debe insertar operaciones de sincronización o barreras de memoria (<i>fences</i>) que obliguen a que la memoria sea consistente en ese punto.</li>
+</ol></div></details>
+</article><article class="ex" id="ej79" data-sec="H" data-tipo="P">
+  <header class="ex-h"><span class="num">79</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">Carter cap. 12 §12.6.4 (MESI)</span></header>
+  <div class="q">Un sistema de 3 procesadores con cachés usa el protocolo <b>MESI</b> sobre un bus. La línea X no está en ninguna caché. Complete el estado de X en cada caché tras cada operación e indique la acción en el bus:
+1) P1 lee X; 2) P2 lee X; 3) P1 escribe X; 4) P3 lee X; 5) P2 escribe X; 6) P1 lee X.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Recordar:</b> M = modificado (única copia, sucia); E = exclusivo (única copia, limpia); S = compartido; I = inválido.</li>
+<li><b>Tabla:</b>
+<pre><code>Operación      P1  P2  P3   Acción en el bus
+1) P1 lee X    E   I   I    lectura; memoria responde, nadie más la tiene
+2) P2 lee X    S   S   I    lectura; P1 pasa de E a S
+3) P1 escribe  M   I   I    invalidación (P2 → I)
+4) P3 lee X    S   I   S    lectura; P1 aporta el dato y lo escribe en memoria
+5) P2 escribe  I   M   I    lectura exclusiva/invalidación (P1, P3 → I)
+6) P1 lee X    S   S   I    lectura; P2 escribe la línea en memoria y pasa a S</code></pre></li>
+<li><b>Por qué E:</b> en el paso 1, al ser la única copia, P1 podría escribir después sin enviar invalidación (E → M en silencio). Distinguir E de M indica si la memoria está actualizada: una línea E puede descartarse; una M debe escribirse de vuelta.</li>
+</ol></div></details>
+</article><article class="ex" id="ej80" data-sec="H" data-tipo="P">
+  <header class="ex-h"><span class="num">80</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">Carter cap. 12 §12.6.5</span></header>
+  <div class="q">En un multiprocesador de memoria compartida basado en bus, el bus ofrece 3.2 GB/s. Cada procesador hace 10⁹ referencias a memoria por segundo, con 0.5 % de fallos de caché y líneas de 64 bytes. a) ¿Cuánto ancho de banda de bus consume cada procesador? b) ¿Cuántos procesadores saturan el bus? c) ¿Qué alternativa permite escalar a más procesadores?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Por procesador:</b> 10⁹ × 0.005 × 64 B = <b>320 MB/s</b>.</li>
+<li><b>Saturación:</b> 3.2 GB/s / 0.32 GB/s = <b>10 procesadores</b> (en la práctica menos, por el tráfico de coherencia, escrituras de vuelta y arbitración).</li>
+<li><b>Alternativa:</b> el ancho de banda del bus no crece con los procesadores; para escalar se usan redes punto a punto con memoria distribuida y coherencia basada en <b>directorios</b> en lugar de espionaje (<i>snooping</i>) por bus.</li>
+</ol></div></details>
+</article>
+</section><section class="sec" id="sec-I" data-sec="I">
+<div class="sec-h"><span class="sec-code">I</span><div><h2>Administración de procesos</h2><p>Sistemas Operativos · cap. 2 · ejercicios 81–90</p></div></div>
+<article class="ex" id="ej81" data-sec="I" data-tipo="T">
+  <header class="ex-h"><span class="num">81</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 1/3"><i class="on"></i><i class=""></i><i class=""></i></span><span class="ref">SO cap. 2 (introducción), §2.6</span></header>
+  <div class="q">Defina <b>programa</b>, <b>proceso</b> e <b>hilo</b>. Clasifique los sistemas operativos en monoproceso-monohilo, multiproceso-monohilo y multiproceso-multihilo con un ejemplo de cada uno. ¿Qué información guarda el <b>PCB</b> (Process Control Block)?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Programa:</b> conjunto estático de instrucciones (en un archivo). <b>Proceso:</b> el programa en ejecución, entidad dinámica con su código, datos, recursos asignados y uno o más hilos. <b>Hilo:</b> flujo de ejecución dentro del proceso con su propio PC, registros y pila; comparte memoria y recursos con los demás hilos del proceso ("proceso ligero").</li>
+<li><b>Clasificación:</b> monoproceso-monohilo: DOS (un proceso corre hasta terminar). Multiproceso-monohilo: Unix clásico (el proceso es la unidad de asignación de recursos y de planificación). Multiproceso-multihilo: Windows 2000, Solaris (recursos por proceso, CPU por hilos).</li>
+<li><b>PCB:</b> estado del proceso e información de planificación (prioridad, tiempos), información de administración de memoria, estado del hardware al momento de la interrupción (PC, registros), información de señales y de control de acceso.</li>
+</ol></div></details>
+</article><article class="ex" id="ej82" data-sec="I" data-tipo="T">
+  <header class="ex-h"><span class="num">82</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">SO cap. 2 §2.1</span></header>
+  <div class="q">Describa los tres niveles de planificación: <b>largo plazo</b>, <b>mediano plazo</b> y <b>corto plazo</b>. ¿Qué objetivo tiene cada uno? ¿Por qué cambiar entre hilos de un mismo proceso es más barato que cambiar entre procesos?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Largo plazo (job scheduler):</b> decide qué trabajos entran a competir por recursos; mantiene un número adecuado de procesos activos (muy pocos → CPU ociosa; demasiados → sobrecarga de memoria).</li>
+<li><b>Mediano plazo (swapper):</b> saca y mete procesos de memoria (swapping) para que compartan el sistema más procesos de los que caben en memoria física.</li>
+<li><b>Corto plazo (dispatcher):</b> asigna la CPU a un proceso listo en memoria, normalmente por un tiempo máximo (quantum).</li>
+<li><b>Hilos:</b> los hilos de un mismo proceso comparten espacio de direcciones y recursos, así que el cambio solo guarda/restaura PC, registros y pila; no hay que cambiar el mapa de memoria (tabla de páginas, TLB) ni otros recursos.</li>
+</ol></div></details>
+</article><article class="ex" id="ej83" data-sec="I" data-tipo="P">
+  <header class="ex-h"><span class="num">83</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">SO cap. 2 §2.2, Fig. 2-1</span></header>
+  <div class="q">Usando el modelo de 7 estados (Retenido, Listo, Ejecutando, Bloqueado, Intercambiado-Listo, Intercambiado-Bloqueado, Terminado), indique el estado de un proceso tras cada evento:
+1) se crea; 2) el planificador de largo plazo lo activa y hay memoria disponible; 3) el despachador lo elige; 4) solicita una lectura de disco; 5) el swapper lo saca de memoria; 6) termina la E/S; 7) hay memoria y se trae de vuelta; 8) se despacha; 9) se agota su quantum (TRO); 10) se despacha; 11) termina normalmente.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps nomark">
+<li>1) <b>Retenido</b> (todo proceso nuevo entra aquí).</li>
+<li>2) <b>Listo</b> (Retenido → Listo; sin memoria iría a Intercambiado-Listo).</li>
+<li>3) <b>Ejecutando</b>.</li>
+<li>4) <b>Bloqueado</b> (Ejecutando → Bloqueado, espera la E/S).</li>
+<li>5) <b>Intercambiado-Bloqueado</b>.</li>
+<li>6) <b>Intercambiado-Listo</b> (el evento ocurre, pero sigue fuera de memoria; no puede recibir CPU).</li>
+<li>7) <b>Listo</b>.</li>
+<li>8) <b>Ejecutando</b>.</li>
+<li>9) <b>Listo</b> (interrupción del temporizador → planificador de corto plazo).</li>
+<li>10) <b>Ejecutando</b>. 11) <b>Terminado</b> (se mantiene el registro, p. ej. "zombie" en Unix, hasta que el padre recoja su información).</li>
+</ol></div></details>
+</article><article class="ex" id="ej84" data-sec="I" data-tipo="T">
+  <header class="ex-h"><span class="num">84</span><span class="tag tag-T">Teórico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">SO cap. 2 §2.3–2.4.6</span></header>
+  <div class="q">a) Defina utilización de CPU, throughput, tiempo de retorno (turnaround), tiempo de espera y tiempo de respuesta. Dé un ejemplo de dos criterios contradictorios. b) Diferencie planificación <b>apropiativa</b> y <b>no apropiativa</b>. c) Explique cómo funcionan las <b>colas multinivel con retroalimentación</b> (MFQ) y por qué favorecen a los procesos limitados por E/S.</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Criterios:</b> utilización = % del tiempo que la CPU ejecuta procesos; throughput = procesos completados por unidad de tiempo; retorno = fin − llegada; espera = tiempo en cola de listos (retorno − ejecución − E/S); respuesta = tiempo hasta que el sistema empieza a responder. <b>Contradicción:</b> un quantum pequeño mejora la respuesta pero aumenta los cambios de contexto y baja el throughput/utilización; favorecer trabajos cortos baja el retorno medio pero perjudica la equidad (inanición).</li>
+<li><b>No apropiativa:</b> el proceso conserva la CPU hasta bloquearse o terminar (FCFS, SJF). <b>Apropiativa:</b> el SO puede quitarle la CPU (RR, SRT, prioridad apropiativa); necesaria en sistemas interactivos.</li>
+<li><b>MFQ:</b> varias colas; los nuevos entran a la más alta (quantum pequeño). Si agotan el quantum bajan de nivel (quanta mayores); si se bloquean antes, suben o vuelven arriba. Se elige siempre de la cola no vacía más alta. Los procesos con E/S frecuente se bloquean antes de agotar el quantum, permanecen arriba y obtienen prioridad; los limitados por CPU bajan, reciben quanta largos y pueden sufrir inanición (se remedia subiéndolos tras cierto tiempo de espera, <i>aging</i>).</li>
+</ol></div></details>
+</article><article class="ex" id="ej85" data-sec="I" data-tipo="P">
+  <header class="ex-h"><span class="num">85</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">SO cap. 2 §2.4.1, §2.5</span></header>
+  <div class="q">Para los procesos de la tabla, aplique <b>FCFS</b>. Dibuje el diagrama de Gantt y calcule el tiempo de retorno y de espera de cada proceso, sus promedios y el throughput.<table class="tbl"><tr><th>Proceso</th><th>Llegada</th><th>Ráfaga de CPU</th></tr>
+<tr><td>A</td><td>0</td><td>8</td></tr><tr><td>B</td><td>1</td><td>4</td></tr><tr><td>C</td><td>2</td><td>9</td></tr><tr><td>D</td><td>3</td><td>5</td></tr></table></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Orden de llegada:</b> A, B, C, D (no apropiativo).<div class="gantt"><div class="g-seg g-A" style="width:30.7692%"><span>A</span><em>0</em></div><div class="g-seg g-B" style="width:15.3846%"><span>B</span><em>8</em></div><div class="g-seg g-C" style="width:34.6154%"><span>C</span><em>12</em></div><div class="g-seg g-D" style="width:19.2308%"><span>D</span><em>21</em></div><em class="g-end">26</em></div></li>
+<li><b>Retorno</b> (fin − llegada): A 8 − 0 = 8; B 12 − 1 = 11; C 21 − 2 = 19; D 26 − 3 = 23 → promedio 61/4 = <b>15.25</b>.</li>
+<li><b>Espera</b> (retorno − ráfaga): A 0; B 7; C 10; D 18 → promedio 35/4 = <b>8.75</b>.</li>
+<li><b>Throughput:</b> 4 procesos / 26 unidades ≈ 0.154 procesos por unidad (6.5 unidades por proceso).</li>
+</ol></div></details>
+</article><article class="ex" id="ej86" data-sec="I" data-tipo="P">
+  <header class="ex-h"><span class="num">86</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">SO cap. 2 §2.4.2, §2.5</span></header>
+  <div class="q">Repita el ejercicio anterior con <b>SJF</b> (Shortest Job First, no apropiativo; empates por FCFS).<table class="tbl"><tr><th>Proceso</th><th>Llegada</th><th>Ráfaga de CPU</th></tr>
+<tr><td>A</td><td>0</td><td>8</td></tr><tr><td>B</td><td>1</td><td>4</td></tr><tr><td>C</td><td>2</td><td>9</td></tr><tr><td>D</td><td>3</td><td>5</td></tr></table></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>t = 0:</b> solo está A → ejecuta A hasta t = 8 (no apropiativo).</li>
+<li><b>t = 8:</b> listos B (4), C (9), D (5) → B (8–12); luego D (12–17); luego C (17–26).<div class="gantt"><div class="g-seg g-A" style="width:30.7692%"><span>A</span><em>0</em></div><div class="g-seg g-B" style="width:15.3846%"><span>B</span><em>8</em></div><div class="g-seg g-D" style="width:19.2308%"><span>D</span><em>12</em></div><div class="g-seg g-C" style="width:34.6154%"><span>C</span><em>17</em></div><em class="g-end">26</em></div></li>
+<li><b>Retorno:</b> A 8; B 11; C 26 − 2 = 24; D 17 − 3 = 14 → promedio 57/4 = <b>14.25</b>.</li>
+<li><b>Espera:</b> A 0; B 7; C 15; D 9 → promedio 31/4 = <b>7.75</b>.</li>
+</ol></div></details>
+</article><article class="ex" id="ej87" data-sec="I" data-tipo="P">
+  <header class="ex-h"><span class="num">87</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">SO cap. 2 §2.4.3, §2.5</span></header>
+  <div class="q">Repita con <b>SRT</b> (Shortest Remaining Time, apropiativo).<table class="tbl"><tr><th>Proceso</th><th>Llegada</th><th>Ráfaga de CPU</th></tr>
+<tr><td>A</td><td>0</td><td>8</td></tr><tr><td>B</td><td>1</td><td>4</td></tr><tr><td>C</td><td>2</td><td>9</td></tr><tr><td>D</td><td>3</td><td>5</td></tr></table></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>t = 0:</b> A comienza (restan 8).</li>
+<li><b>t = 1:</b> llega B (4) &lt; resto de A (7) → B se apropia de la CPU.</li>
+<li><b>t = 2:</b> llega C (9); B tiene 3 → sigue B. <b>t = 3:</b> llega D (5); B tiene 2 → sigue B hasta t = 5.</li>
+<li><b>t = 5:</b> A (7), C (9), D (5) → D (5–10); luego A (10–17); luego C (17–26).<div class="gantt"><div class="g-seg g-A" style="width:3.8462%"><span>A</span><em>0</em></div><div class="g-seg g-B" style="width:15.3846%"><span>B</span><em>1</em></div><div class="g-seg g-D" style="width:19.2308%"><span>D</span><em>5</em></div><div class="g-seg g-A" style="width:26.9231%"><span>A</span><em>10</em></div><div class="g-seg g-C" style="width:34.6154%"><span>C</span><em>17</em></div><em class="g-end">26</em></div></li>
+<li><b>Retorno:</b> A 17; B 5 − 1 = 4; C 24; D 10 − 3 = 7 → promedio 52/4 = <b>13</b>.</li>
+<li><b>Espera:</b> A 9; B 0; C 15; D 2 → promedio 26/4 = <b>6.5</b> (el menor de los algoritmos vistos, a costa de posible inanición de trabajos largos).</li>
+</ol></div></details>
+</article><article class="ex" id="ej88" data-sec="I" data-tipo="P">
+  <header class="ex-h"><span class="num">88</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">SO cap. 2 §2.4.4</span></header>
+  <div class="q">Repita con <b>Round Robin</b> con quantum q = 3. Convención: un proceso que llega en el mismo instante en que otro es expulsado entra a la cola antes que el expulsado. Calcule además el tiempo de respuesta (primera ejecución − llegada).<table class="tbl"><tr><th>Proceso</th><th>Llegada</th><th>Ráfaga de CPU</th></tr>
+<tr><td>A</td><td>0</td><td>8</td></tr><tr><td>B</td><td>1</td><td>4</td></tr><tr><td>C</td><td>2</td><td>9</td></tr><tr><td>D</td><td>3</td><td>5</td></tr></table></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>Evolución de la cola:</b>
+<pre><code>t=0   A ejecuta 0–3 (resta 5); llegan B(1), C(2), D(3); cola: B C D A
+t=3   B 3–6  (resta 1)   cola: C D A B
+t=6   C 6–9  (resta 6)   cola: D A B C
+t=9   D 9–12 (resta 2)   cola: A B C D
+t=12  A 12–15 (resta 2)  cola: B C D A
+t=15  B 15–16 termina    cola: C D A
+t=16  C 16–19 (resta 3)  cola: D A C
+t=19  D 19–21 termina    cola: A C
+t=21  A 21–23 termina    cola: C
+t=23  C 23–26 termina</code></pre><div class="gantt"><div class="g-seg g-A" style="width:11.5385%"><span>A</span><em>0</em></div><div class="g-seg g-B" style="width:11.5385%"><span>B</span><em>3</em></div><div class="g-seg g-C" style="width:11.5385%"><span>C</span><em>6</em></div><div class="g-seg g-D" style="width:11.5385%"><span>D</span><em>9</em></div><div class="g-seg g-A" style="width:11.5385%"><span>A</span><em>12</em></div><div class="g-seg g-B" style="width:3.8462%"><span>B</span><em>15</em></div><div class="g-seg g-C" style="width:11.5385%"><span>C</span><em>16</em></div><div class="g-seg g-D" style="width:7.6923%"><span>D</span><em>19</em></div><div class="g-seg g-A" style="width:7.6923%"><span>A</span><em>21</em></div><div class="g-seg g-C" style="width:11.5385%"><span>C</span><em>23</em></div><em class="g-end">26</em></div></li>
+<li><b>Retorno:</b> A 23; B 15; C 24; D 18 → promedio 80/4 = <b>20</b>.</li>
+<li><b>Espera:</b> A 15; B 11; C 15; D 13 → promedio 54/4 = <b>13.5</b>.</li>
+<li><b>Respuesta:</b> A 0; B 2; C 4; D 6 → promedio <b>3</b>. RR tiene peor retorno medio pero mucha mejor respuesta: por eso se usa en sistemas de tiempo compartido (ignorando aquí el costo del cambio de contexto).</li>
+</ol></div></details>
+</article><article class="ex" id="ej89" data-sec="I" data-tipo="P">
+  <header class="ex-h"><span class="num">89</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 3/3"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="ref">SO cap. 2 §2.4.5</span></header>
+  <div class="q">Con los mismos tiempos de llegada y ráfagas, aplique <b>prioridad apropiativa</b> (número menor = mayor prioridad): A = 2, B = 3, C = 1, D = 4. Calcule retorno y espera promedio. ¿Qué problema puede sufrir D y cómo se mitiga?
+<table class="tbl"><tr><th>Proceso</th><th>Llegada</th><th>Ráfaga</th><th>Prioridad</th></tr>
+<tr><td>A</td><td>0</td><td>8</td><td>2</td></tr><tr><td>B</td><td>1</td><td>4</td><td>3</td></tr><tr><td>C</td><td>2</td><td>9</td><td>1</td></tr><tr><td>D</td><td>3</td><td>5</td><td>4</td></tr></table></div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li><b>t = 0:</b> A. <b>t = 1:</b> B (3) no supera a A (2). <b>t = 2:</b> C (1) se apropia; A queda con 6.</li>
+<li><b>C</b> ejecuta 2–11; luego el más prioritario es A (11–17), después B (17–21) y D (21–26).<div class="gantt"><div class="g-seg g-A" style="width:7.6923%"><span>A</span><em>0</em></div><div class="g-seg g-C" style="width:34.6154%"><span>C</span><em>2</em></div><div class="g-seg g-A" style="width:23.0769%"><span>A</span><em>11</em></div><div class="g-seg g-B" style="width:15.3846%"><span>B</span><em>17</em></div><div class="g-seg g-D" style="width:19.2308%"><span>D</span><em>21</em></div><em class="g-end">26</em></div></li>
+<li><b>Retorno:</b> A 17; B 20; C 9; D 23 → promedio 69/4 = <b>17.25</b>.</li>
+<li><b>Espera:</b> A 9; B 16; C 0; D 18 → promedio 43/4 = <b>10.75</b>.</li>
+<li><b>Problema:</b> D (prioridad más baja) puede sufrir <b>inanición</b> si siguen llegando procesos de mayor prioridad. Se mitiga con <b>envejecimiento</b> (<i>aging</i>): aumentar gradualmente la prioridad de los procesos que llevan mucho tiempo esperando.</li>
+</ol></div></details>
+</article><article class="ex" id="ej90" data-sec="I" data-tipo="P">
+  <header class="ex-h"><span class="num">90</span><span class="tag tag-P">Práctico</span>
+  <span class="dif" title="Dificultad 2/3"><i class="on"></i><i class="on"></i><i class=""></i></span><span class="ref">SO cap. 2 §2.4.2</span></header>
+  <div class="q">SJF en sistemas interactivos estima la siguiente ráfaga con el promedio exponencial e<sub>n+1</sub> = α·t<sub>n</sub> + (1 − α)·e<sub>n</sub>. Con α = 0.5, estimación inicial e<sub>0</sub> = 10 y ráfagas reales t = 6, 4, 6, 4, 13, calcule e<sub>1</sub> … e<sub>5</sub>. ¿Qué significan α = 0 y α = 1?</div>
+  <details class="sol"><summary>Solución paso a paso</summary><div class="sol-b"><ol class="steps">
+<li>e₁ = 0.5·6 + 0.5·10 = <b>8</b></li>
+<li>e₂ = 0.5·4 + 0.5·8 = <b>6</b></li>
+<li>e₃ = 0.5·6 + 0.5·6 = <b>6</b></li>
+<li>e₄ = 0.5·4 + 0.5·6 = <b>5</b></li>
+<li>e₅ = 0.5·13 + 0.5·5 = <b>9</b>: la estimación reacciona al cambio de comportamiento, pero suavizado.</li>
+<li><b>α = 0:</b> se ignora la ráfaga más reciente (la estimación nunca cambia). <b>α = 1:</b> solo cuenta la última ráfaga. Valores intermedios ponderan exponencialmente menos las ráfagas antiguas.</li>
+</ol></div></details>
+</article>
+</section>
+</main>
+<div class="wrap"><footer>Convenciones: en los ejercicios de pipeline se usa el modelo del libro (5 etapas: búsqueda, decodificación, lectura de registros, ejecución y escritura; tiempo de ejecución = latencia del pipeline + tiempo de emisión − 1). En planificación de procesos, retorno = fin − llegada y espera = retorno − ráfaga. Para imprimir con soluciones, pulse «Mostrar soluciones» antes de imprimir.</footer></div>
+<script>
+(function(){
+  var sec="all", tipo="all";
+  var cards=[].slice.call(document.querySelectorAll(".ex"));
+  var secs=[].slice.call(document.querySelectorAll(".sec"));
+  function apply(){
+    var v=0;
+    cards.forEach(function(c){
+      var ok=(sec==="all"||c.dataset.sec===sec)&&(tipo==="all"||c.dataset.tipo===tipo);
+      c.classList.toggle("hidden",!ok); if(ok) v++;
+    });
+    secs.forEach(function(s){ s.classList.toggle("hidden", !s.querySelector(".ex:not(.hidden)")); });
+    document.getElementById("count").textContent=v+" visibles";
+  }
+  document.querySelectorAll("[data-f]").forEach(function(b){ b.onclick=function(){
+    sec=b.dataset.f; document.querySelectorAll("[data-f]").forEach(function(x){x.classList.toggle("on",x===b);}); apply(); }; });
+  document.querySelectorAll("[data-t]").forEach(function(b){ b.onclick=function(){
+    tipo=b.dataset.t; document.querySelectorAll("[data-t]").forEach(function(x){x.classList.toggle("on",x===b);}); apply(); }; });
+  document.querySelectorAll(".toc-i").forEach(function(a){ a.addEventListener("click",function(){
+    if(sec!=="all"&&sec!==a.dataset.sec){ sec="all"; document.querySelectorAll("[data-f]").forEach(function(x){x.classList.toggle("on",x.dataset.f==="all");}); apply(); } }); });
+  var open=false, tg=document.getElementById("toggle");
+  tg.onclick=function(){ open=!open; document.querySelectorAll(".sol").forEach(function(d){d.open=open;}); tg.textContent=open?"Ocultar soluciones":"Mostrar soluciones"; };
+  var root=document.documentElement;
+  try{ var t=localStorage.getItem("prac-theme"); if(t) root.dataset.theme=t; }catch(e){}
+  document.getElementById("theme").onclick=function(){
+    var dark = root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try{ localStorage.setItem("prac-theme", root.dataset.theme); }catch(e){}
+  };
+})();
+</script>
+</body>
+</html>
