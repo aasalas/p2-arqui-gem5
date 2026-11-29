@@ -18,8 +18,9 @@ Costo = N_núcleos × (W_issue / 2 + VL / 128)
 Experimentos E1–E6 completos (81 corridas en `results/`, figuras y tablas en
 `report/`), informe IEEE en
 [report/informe_p2_gem5.pdf](report/informe_p2_gem5.pdf), entregables AC1–AC4
-en [docs/aprendizaje_continuo/](docs/aprendizaje_continuo/README.md) y video de
-conclusiones (14:10, no listado) en
+en [docs/aprendizaje_continuo/](docs/aprendizaje_continuo/README.md), paquete
+listo para entrega en [entrega_tec_digital/](entrega_tec_digital/README.md) y
+video de conclusiones (14:10, no listado) en
 [https://youtu.be/jFtooI5ZvZs](https://youtu.be/jFtooI5ZvZs). Recomendación:
 8 núcleos, `W = 2`, VL de 256 bits (costo 24).
 
