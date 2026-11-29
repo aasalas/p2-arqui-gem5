@@ -2,7 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
-\usepackage[margin=1.20cm,top=1.10cm,bottom=1.10cm]{geometry}
+\usepackage[margin=1.10cm,top=1.00cm,bottom=1.00cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -12,7 +12,6 @@
 
 \definecolor{headblue}{RGB}{24,58,108}
 \definecolor{rowgray}{RGB}{246,248,251}
-\definecolor{planbg}{RGB}{252,250,242}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
@@ -24,9 +23,6 @@
 
 \begin{document}
 
-% ============================================================================
-% ENCABEZADO
-% ============================================================================
 {\color{headblue}\rule{\textwidth}{1.5pt}}\vspace{1pt}
 {\footnotesize
 \begin{tabularx}{\textwidth}{@{}Y r@{}}
@@ -43,37 +39,33 @@
 
 \vspace{1pt}
 {\scriptsize
-\textbf{Declaraci\'on de tipos de estrategia (requisito $\ge 3$ estrategias distintas sostenidas en AC3):}
-\textbf{[E1] Lectura anal\'itica de especificaciones y literatura primaria} (manuales ARM ACLE, documentaci\'on de \texttt{gem5}, art\'iculos IEEE/Springer);
-\textbf{[E2] Prototipado incremental y microbenchmarking con verificaci\'on emp\'irica} (compilaci\'on cruzada, desensamblado y validaci\'on contra referencia en doble precisi\'on);
-\textbf{[E3] Consulta focalizada con IA generativa auditada} (toda hip\'otesis sugerida por Claude/Gemini se somete a prueba experimental y se acepta solo tras verificar su salida real);
-\textbf{[E4] Instrumentaci\'on y automatizaci\'on de pruebas de regresi\'on} (scripts idempotentes y filtrado estricto del bloque ROI en \texttt{stats.txt}).
+\textbf{Declaraci\'on de tipos de estrategia ($\ge 3$ estrategias distintas sostenidas en AC3):}
+\textbf{[E1] Lectura de especificaciones y literatura primaria} (ARM ACLE, documentaci\'on de \texttt{gem5}, Stephens \emph{et al.} 2017, Nagarajan \emph{et al.} 2020);
+\textbf{[E2] Prototipado incremental y microbenchmarking emp\'irico} (compilaci\'on cruzada, desensamblado \texttt{objdump} y validaci\'on con \texttt{make check});
+\textbf{[E3] Consulta con IA generativa auditada} (ninguna sugerencia de Claude/Gemini entra al c\'odigo o informe sin compilarla y medirla antes);
+\textbf{[E4] Automatizaci\'on de pruebas y an\'alisis reproducible} (\texttt{run\_e1.sh}--\texttt{run\_e6.sh}, \texttt{parse\_stats.py}, tablas y presentaci\'on generadas por script).
 }
 
 \vspace{2pt}
 {\scriptsize
-\setlength{\tabcolsep}{3.2pt}
-\renewcommand{\arraystretch}{1.11}
-\begin{tabularx}{\textwidth}{@{}C{1.45cm} C{1.45cm} L{2.30cm} L{5.25cm} C{1.15cm} Y L{4.30cm}@{}}
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{@{}C{1.40cm} C{1.40cm} L{2.20cm} L{5.20cm} C{1.10cm} Y L{4.15cm}@{}}
 \toprule
 \textbf{Fecha / Sem.} & \textbf{Brecha / Comp.} & \textbf{Estrategia empleada} & \textbf{Acci\'on ejecutada} & \textbf{Tiempo} & \textbf{Resultado obtenido y verificaci\'on emp\'irica} & \textbf{Evidencia verificable en el repositorio} \\
 \midrule
-15-11-2026 \newline (Arranque) & C9, B2 \newline (\texttt{gem5} SE y entorno) & \textbf{[E3]} IA auditada + \textbf{[E1]} Documentaci\'on oficial de \texttt{gem5} v26 & Diagn\'ostico del entorno local (laptop con 7.4\,GB de RAM libre e imposibilidad de compilar \texttt{gem5} con \texttt{scons}) e inspecci\'on de la imagen oficial \texttt{ghcr.io/gem5/devcontainer:v26-0}. & 1.5\,h & Se comprob\'o que el contenedor oficial v26-0 incluye \texttt{/usr/local/bin/gem5} compilado con el objetivo unificado \texttt{ALL} (que desde \texttt{gem5} 24.1 integra ARM y los protocolos Ruby) y \texttt{aarch64-linux-gnu-gcc}. Se configur\'o el entorno reproducible para GitHub Codespaces. & Commit \texttt{c08c4bc} y merge \texttt{87bdedf}; archivos \texttt{.devcontainer/devcontainer.json} y \texttt{scripts/setup\_env.sh}. \\
+15-11-2026 \newline (Arranque) & C9, B2 \newline (\texttt{gem5} SE y entorno) & \textbf{[E3]} IA auditada + \textbf{[E1]} Doc.\ oficial de \texttt{gem5} & Diagn\'ostico de la laptop local (7.4\,GB de RAM, inviable compilar \texttt{gem5}) e inspecci\'on de \texttt{ghcr.io/gem5/devcontainer:v26-0}. & 1.5\,h & El contenedor oficial incluye \texttt{/usr/local/bin/gem5} (build \texttt{ALL}) y \texttt{aarch64-linux-gnu-gcc}. Se dej\'o listo \texttt{.devcontainer} y \texttt{setup\_env.sh}. & Commit \texttt{cb25211} y merge \texttt{87bdedf}; \nolinkurl{.devcontainer/devcontainer.json} y \nolinkurl{scripts/setup_env.sh}. \\
 \rowcolor{rowgray}
-15-11-2026 \newline (Arranque) & C6, C7, B3 \newline (Base te\'orica E1--E6) & \textbf{[E4]} Automatizaci\'on + \textbf{[E1]} Contraste con bibliograf\'ia del curso & Transcripci\'on completa de los 25 PDFs del curso sin p\'erdida de memoria (\texttt{std::bad\_alloc} corregido procesando lote de 1 p\'agina en Docling) y auditor\'ia cruzada de citas contra \texttt{docs/plan.md}. & 2.0\,h & Se detect\'o y corrigi\'o 1 cita imprecisa de 14 muestreadas y se descartaron configuraciones inv\'alidas en E6 ($N=8, W=2, VL=512$ violaba $\text{Costo} \le 32$, sustituida por candidatas con $\text{Costo} \in [4, 32]$). & Commits \texttt{59aa684}, \texttt{08951fc}, \texttt{7c65be3} y \texttt{a33eb04}; \texttt{docs/archivo/auditoria\_plan.md} y \texttt{docs/plan.md}. \\
-16-11-2026 \newline (Sem.~1) & \textbf{B1} (C10: ARMv8-A SVE con ACLE) & \textbf{[E1]} Especificaci\'on ARM ACLE + \textbf{[E2]} Prototipado y validaci\'on num\'erica & Estudio de los intr\'insecos VLA en \texttt{<arm\_sve.h>} e implementaci\'on del kernel GEMM \texttt{ikj} predicado en \texttt{src/common.h} y \texttt{src/gemm\_sve.c}, junto con la versi\'on escalar compilada con \texttt{-fno-tree-vectorize}. & 2.0\,h & El bucle interior utiliza \texttt{svwhilelt\_b32(j, n)} para generar el predicado \texttt{pg}, \texttt{svld1\_f32}, \texttt{svmla\_f32\_x} y \texttt{svst1\_f32} sin asumir longitud vectorial fija, reportando \texttt{vl\_bits = svcntb()*8} en tiempo de ejecuci\'on. Validado con \texttt{make check} ($N=16$, $\text{max\_err}=4.501\times 10^{-7}$). & Commit \texttt{5560c9e} y merge \texttt{11c743d}; \texttt{src/common.h} (l\'ineas 95--131) y \texttt{src/gemm\_sve.c}. \\
+15-11-2026 \newline (Arranque) & C6, C7, B3 \newline (Base te\'orica E1--E6) & \textbf{[E4]} Automatizaci\'on + \textbf{[E1]} Bibliograf\'ia del curso & Transcripci\'on de los 25 PDFs del curso con Docling por p\'agina y auditor\'ia manual de citas y candidatas del borrador inicial del plan. & 2.0\,h & Se corrigi\'o 1 cita incorrecta de 14 revisadas y se elimin\'o una candidata E6 que violaba $\text{Costo} \le 32$, dejando 10 candidatas v\'alidas. & Commits \texttt{7c17802}, \texttt{28cbf81} (merge \texttt{0c4732b}); \nolinkurl{docs/archivo/auditoria_plan.md} y \nolinkurl{docs/plan.md}. \\
+16-11-2026 \newline (Sem.~1) & \textbf{B1} (C10: ARMv8-A SVE ACLE) & \textbf{[E1]} Gu\'ia ARM ACLE + \textbf{[E2]} Prototipado y \texttt{make check} & Estudio de intr\'insecos VLA en \texttt{<arm\_sve.h>} e implementaci\'on del bucle \texttt{ikj} predicado en \texttt{src/common.h} y \texttt{src/gemm\_sve.c}. & 2.0\,h & El bucle usa \texttt{svwhilelt\_b32\_s32}, \texttt{svld1\_f32}, \texttt{svmla\_f32\_x} y \texttt{svst1\_f32}, reportando \texttt{vl\_bits}. Validado con \texttt{make check} ($\text{max\_err}=4.501\times 10^{-7}$). & Commit \texttt{5560c9e} (merge \texttt{11c743d}); \texttt{src/common.h} y \texttt{src/gemm\_sve.c}. \\
 \rowcolor{rowgray}
-16-11-2026 \newline (Sem.~1) & \textbf{B2} (C11: ROI \texttt{m5ops} y \texttt{pthreads} SE) & \textbf{[E2]} Microbenchmarking + \textbf{[E3]} IA auditada contra compilador GCC & Implementaci\'on de \texttt{src/gemm\_omp.c} con triple barrera POSIX (\texttt{pthread\_barrier\_wait}) y de \texttt{src/false\_sharing.c} (\texttt{nopad} vs.\ \texttt{pad} a 64\,B). Resoluci\'on del fallo de enlazado est\'atico de \texttt{pthreads} y de la codificaci\'on de pseudo-instrucciones AArch64 \texttt{m5ops}. & 2.0\,h & En WSL Ubuntu se reprodujo el crash por \texttt{SIGSEGV} al combinar \texttt{-static} con PIE en \texttt{pthreads}; al a\~nadir \texttt{-static -no-pie -fno-pie} y \texttt{--whole-archive -lpthread}, los 4 binarios pasaron \texttt{make check} con \texttt{checksum = -13.939576}. Se a\~nadi\'o respaldo de \texttt{m5\_reset\_stats}/\texttt{m5\_dump\_stats} con \texttt{.inst 0xFF000110 | (func << 16)}. & Commits \texttt{5560c9e} y \texttt{2cdbc0b}; \texttt{Makefile}, \texttt{src/common.h} (l\'ineas 29--60), \texttt{src/gemm\_omp.c} y \texttt{src/false\_sharing.c}. \\
-16-11-2026 \newline (Sem.~1) & \textbf{B2}, C4 \newline (Extracci\'on ROI y figuras IEEE) & \textbf{[E4]} Automatizaci\'on de regresi\'on + \textbf{[E2]} Prueba de parser & Desarrollo de los lanzadores idempotentes \texttt{scripts/run\_e1.sh}--\texttt{run\_e6.sh}, del extractor \texttt{scripts/parse\_stats.py} y del graficador \texttt{scripts/plot\_results.py}. & 1.5\,h & \texttt{parse\_stats.py} corta la lectura al cerrar el \textbf{primer bloque} \texttt{End Simulation Statistics} (que corresponde a la ROI entre \texttt{m5\_reset\_stats} y \texttt{m5\_dump\_stats}), descartando la verificaci\'on posterior. C\'odigo validado con \texttt{ruff check}, \texttt{ruff format} y \texttt{bash -n}. & Commits \texttt{6082564} y \texttt{68dda4c} (merge \texttt{e270caf}); \texttt{scripts/parse\_stats.py} y \texttt{scripts/plot\_results.py}. \\
+16-11-2026 \newline (Sem.~1) & \textbf{B2} (C11: ROI \texttt{m5ops} y \texttt{pthreads}) & \textbf{[E2]} Microbenchmarking + \textbf{[E3]} IA auditada & Implementaci\'on de \texttt{gemm\_omp.c} con triple barrera POSIX y \texttt{false\_sharing.c} (\texttt{nopad}/\texttt{pad}). Aislamiento del fallo de \texttt{pthreads} est\'atico. & 2.0\,h & En WSL se reprodujo el \texttt{SIGSEGV} de \texttt{-static} con PIE; al fijar \texttt{-static -no-pie -fno-pie -pthread}, los binarios pasaron \texttt{make check} (\texttt{checksum = -13.939576}). & Commits \texttt{5560c9e} y \texttt{2cdbc0b}; \texttt{Makefile}, \texttt{src/gemm\_omp.c} y \texttt{src/false\_sharing.c}. \\
+16-11-2026 \newline (Sem.~1) & \textbf{B2}, C4 \newline (Tablas e informe IEEE) & \textbf{[E4]} Automatizaci\'on + \textbf{[E1]} Material del curso & Creaci\'on de \texttt{scripts/make\_tables.py} y reescritura de \texttt{report/src/main.tex} con hip\'otesis H1--H7 y citas verificadas p\'agina por p\'agina. & 2.0\,h & Se corrigieron los nombres de figura que no coincid\'ian con \texttt{plot\_results.py} y se aline\'o la tabla E6 con \texttt{run\_e6.sh}. Compila sin advertencias. & Merge \texttt{e90b74c}; \nolinkurl{scripts/make_tables.py} y \nolinkurl{report/src/main.tex}. \\
 \rowcolor{rowgray}
-16-11-2026 \newline (Sem.~1) & \textbf{B3}, C4 \newline (Informe IEEE) & \textbf{[E3]} IA auditada (Claude Opus 5.5) + \textbf{[E1]} Contraste con el material del curso & Limpieza del repositorio (borradores a \texttt{docs/archivo/}), generador \texttt{scripts/make\_tables.py} de tablas \LaTeX{} desde los CSV y reescritura del informe con una hip\'otesis causal por experimento y citas del curso confirmadas p\'agina por p\'agina. & \emph{por} \newline \emph{anotar} & La revisi\'on encontr\'o que los nombres de figura del informe no coincid\'ian con \texttt{plot\_results.py} y que sus candidatas E6 no eran las de \texttt{run\_e6.sh}; ambos se corrigieron. \texttt{make check} reproducido en WSL. El informe compila en 5 p\'aginas sin advertencias; con datos sint\'eticos de prueba ocupa 6 de 8. & Commits \texttt{e071ade}, \texttt{68e3479} (merge \texttt{e90b74c}), \texttt{c6eddba} y \texttt{18b73cc}; \texttt{report/informe\_p2\_gem5.pdf}. \\
-\midrule
-\rowcolor{planbg}
-17--18 nov \newline (Sem.~2) & \textbf{B1, B2}, C6 \newline (V1--V9, E1--E3) & \textbf{[E2]} Corrida en simulador + \textbf{[E1]} Contraste con modelo O3CPU & \emph{[Programado]} Abrir Codespace, ejecutar \texttt{scripts/setup\_env.sh}, cerrar verificaciones V1--V9 (\texttt{objdump -d bin/gemm\_sve}, nombres de CPU y \texttt{sve\_vl\_se}) y correr \texttt{run\_e1.sh}, \texttt{run\_e2.sh} y \texttt{run\_e3.sh}. & 3.0\,h \newline (est.) & \emph{Criterio de verificaci\'on:} confirmar en el primer bloque de \texttt{stats.txt} que \texttt{simInsts} cae proporcionalmente a $VL/128$ en E3 y diagnosticar qu\'e estructura (\texttt{ROBFull}, \texttt{IQFull}, \texttt{LQFull}) satura el IPC en E2. & \texttt{results/e1/e1\_summary.csv}, \texttt{results/e2/e2\_summary.csv}, \texttt{results/e3/e3\_summary.csv} y figuras en \texttt{report/figures/}. \\
-\rowcolor{planbg}
-21--22 nov \newline (Sem.~3) & \textbf{B3}, C8 \newline (E4 Amdahl y E5 Ruby) & \textbf{[E2]} Experimentaci\'on diferencial + \textbf{[E1]} An\'alisis de estados SLICC & \emph{[Programado]} Ejecutar \texttt{run\_e4.sh} (1--8 n\'ucleos) y \texttt{run\_e5.sh} (\texttt{MESI\_Two\_Level} vs.\ \texttt{MOESI\_CMP\_directory}, \texttt{nopad} vs.\ \texttt{pad}), estimando la fracci\'on serial $f_s$ y el tr\'afico de coherencia. & 3.0\,h \newline (est.) & \emph{Criterio de verificaci\'on:} contrastar las invalidaciones y transferencias cach\'e-a-cach\'e del estado \texttt{O} en MOESI frente a los \emph{write-backs} de MESI cuando los contadores comparten la misma l\'inea de 64\,B. & \texttt{results/e4/e4\_summary.csv}, \texttt{results/e5/e5\_summary.csv} y \texttt{report/figures/e5\_*.pdf}. \\
-\rowcolor{planbg}
-23--28 nov \newline (Sem.~4) & Integraci\'on E6 y cierre AC4 & \textbf{[E4]} Frontera de Pareto + \textbf{[E1]} Ciclo reflexivo de Gibbs & \emph{[Programado]} Ejecutar \texttt{run\_e6.sh} (10 candidatas con $\text{Costo} \le 32$), redactar la discusi\'on causal del informe IEEE, grabar el bloque de video y completar la reflexi\'on cr\'itica final \textbf{AC4}. & 4.0\,h \newline (est.) & \emph{Criterio de verificaci\'on:} selecci\'on de la arquitectura \'optima en tiempo y en rendimiento/costo sobre la frontera de Pareto, y comparaci\'on de la matriz inicial vs.\ final ($C10, C11, C12: 1 \to 3$). & \texttt{results/e6/e6\_summary.csv}, \texttt{report/informe\_p2\_gem5.pdf} y \texttt{ac4\_reflexion\_aaron\_salas.pdf}. \\
+16--18 nov \newline (Sem.~2) & \textbf{B1, B2}, C6 \newline (V1--V9 y E1--E3) & \textbf{[E2]} Simulaci\'on en Codespaces + \textbf{[E1]} Modelo O3CPU & Verificaci\'on de \texttt{gem5 24.1.0.1} en la imagen \texttt{v26-0}, soluci\'on a \texttt{Syscall 435} (\texttt{\_\_clone3} $\to$ \texttt{ENOSYS}) y \texttt{wbWidth}, y ejecuci\'on de E1--E3. & 3.0\,h & En E2 el IPC se satura en $W=2$ (\texttt{1.36}) por la cola de cargas de 32 entradas (\texttt{LQFull}); en E3 SVE llega a $21.1\times$ ($N=64$) y se estanca en $9.5\times$ ($N=128$) por los 4 MSHR de L1D. & Commits \texttt{83430d9}, \texttt{31ed853}, \texttt{59ae4c4} (merge \texttt{719eabc}) y \texttt{e4739c3}; \texttt{results/e1/}--\texttt{e3/}. \\
+20--23 nov \newline (Sem.~3) & \textbf{B3}, C8 \newline (E4, E5 Ruby y E6) & \textbf{[E2]} Experimentaci\'on diferencial + \textbf{[E4]} Fix parser ROI & Desarrollo de \texttt{configs/se\_ruby.py} para elegir protocolo en el binario \texttt{ALL}, corridas E4--E6, arreglo del marcador de fin en \texttt{parse\_stats.py} y cierre del informe. & 3.0\,h & Corregidos los 3 espacios de \texttt{End Simulation Statistics}, $S(8)$ en E4 subi\'o de 5.74 a 7.96 ($f_s \le 0.002$). En E5 MOESI mejora 20\,\% en \texttt{nopad} por \texttt{Use\_Timeout}. Se recomienda C9. & Commits \texttt{70e8ff4}, \texttt{fd0cdec}, \texttt{ffa5451}, \texttt{c2c0d91} (merge \texttt{4a81539}); \nolinkurl{report/informe_p2_gem5.pdf}. \\
+\rowcolor{rowgray}
+26--29 nov \newline (Sem.~4) & Cierre video y \textbf{AC4} & \textbf{[E4]} Script de diapositivas + \textbf{[E1]} Ciclo de Gibbs & Creaci\'on de \nolinkurl{scripts/make_presentation.py} y \nolinkurl{guion_video_p2_gem5.md} (12 diapositivas), grabaci\'on de mis 5 clips (Diap.\ 1--4 y 11) y reflexi\'on cr\'itica AC4. & 3.5\,h & Presentaci\'on generada desde c\'odigo con notas del orador (13:32 total), 5 clips grabados (4:47 bruto) y cierre de \texttt{ac4\_reflexion\_aaron\_salas.pdf} ($C10\text{--}C12: 1 \to 3$). & \nolinkurl{scripts/make_presentation.py}, \nolinkurl{report/guion_video_p2_gem5.md} y \nolinkurl{ac4_reflexion_aaron_salas.pdf}. \\
 \bottomrule
 \end{tabularx}
 }

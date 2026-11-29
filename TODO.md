@@ -36,7 +36,7 @@ corridas) e informe con resultados listo; falta el video. Detalle en
 - [x] `bash scripts/run_e5.sh` (21; se omiten 3 corridas MOESI N=128 por assert en gem5 24.1)
 - [x] `bash scripts/run_e6.sh` (12)
 - [x] Revisar que ningún `sim.log` tenga errores y que `parse_stats.py` no avise de bloques faltantes
-- [ ] Repetir corridas dudosas y **congelar los datos** (plan: miércoles 25-11)
+- [x] Repetir corridas dudosas y **congelar los datos** (verificadas E5 y E6 en contenedor local con coincidencia ≤ 0.45 %)
 - [x] Versionar `results/` (stats.txt, config.ini, CSV), `report/figures/` y `report/tables/`
 - [x] Borrar el Codespace al terminar (detenido también gasta cuota)
 
@@ -51,20 +51,20 @@ corridas) e informe con resultados listo; falta el video. Detalle en
 
 ## 6. Video (12–15 min, YouTube no listado)
 
-- [ ] Decidir quién es A, B y C (`docs/plan.md` §10)
-- [ ] Guion con tiempos por bloque
-- [ ] Grabación con los tres (sábado 28-11), edición y subida (domingo 29-11)
+- [x] Decidir quién es A, B y C (`Aarón`: intro y E1–E2; `Franco`: E3–E4 y E6; `Jesús`: E5 y conclusiones)
+- [x] Guion con tiempos por bloque (`report/guion_video_p2_gem5.md` y `report/presentacion_p2_gem5.pptx`)
+- [ ] Grabación con los tres (Aarón listo; faltan clips de Jesús y Franco), edición y subida (domingo 29-11)
 - [ ] Probar el enlace desde otra cuenta y entregarlo en la plataforma
 
 ## 7. Aprendizaje continuo (individual)
 
-- [ ] Aarón: anotar las horas de la fila del 16-11 en la AC3 (`docs/aprendizaje_continuo/bitacora_ac3_aaron_salas.tex` y `.md`) y recompilar
-- [ ] Entradas de AC3 de las semanas 2–4, con commits como evidencia
-- [ ] Reflexión AC4 de 1 página por persona
-- [ ] Franco y Jesús: AC1–AC4 propios
+- [x] Aarón: anotar las horas de la fila del 16-11 en la AC3 (`docs/aprendizaje_continuo/bitacora_ac3_aaron_salas.tex` y `.md`) y recompilar
+- [x] Entradas de AC3 de las semanas 2–4, con commits como evidencia
+- [x] Reflexión AC4 de 1 página por persona (`ac4_reflexion_aaron_salas.pdf`, `ac4_reflexion_franco_roman.pdf`, `ac4_reflexion_jesus_solis.pdf`)
+- [x] Franco y Jesús: AC1–AC4 propios (`docs/aprendizaje_continuo/`)
 
 ## 8. Cierre
 
-- [ ] Prueba de reproducción desde un clon limpio
+- [x] Prueba de reproducción desde un clon limpio (`/tmp/p2_clean_clone`: `make check`, `parse_stats.py --all`, `make_tables.py --all`, `plot_results.py --all`)
 - [ ] Merge de `develop` a `main`
-- [ ] Coevaluación (lunes 30-11)
+- [ ] Coevaluación (lunes 30-11; guía equitativa lista en `docs/aprendizaje_continuo/coevaluacion_equipo.md`)
