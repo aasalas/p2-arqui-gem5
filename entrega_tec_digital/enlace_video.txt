@@ -1,0 +1,11 @@
+Proyecto 2 — EL4314 Arquitectura de Computadores (II Semestre 2026)
+Video de conclusiones (YouTube, no listado, 14:10):
+https://youtu.be/jFtooI5ZvZs
+
+Repositorio reproducible (rama main):
+https://github.com/aasalas/p2-arqui-gem5
+
+Integrantes:
+- Aarón Salas (2022437501)
+- Franco Román Vargas
+- Jesús Solís (2022201966)
